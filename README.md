@@ -24,7 +24,7 @@ You can read more about sharable config presets on the [Renovate docs](https://d
 
 ## Validating configuration
 
-The [Validate Renovate config workflow](.github/workflows/validate-renovate-config.yml) checks all root-level JSON presets on pushes and pull requests, and can also be run manually.
+The [Validate Renovate config workflow](.github/workflows/validate-renovate-config.yml) checks root-level and helper JSON presets on pushes and pull requests, and can also be run manually.
 It uses Renovate's configuration validator in repository mode (`--no-global`) and fails on validation errors or warnings. Migration notices are reported but do not fail the check.
 
 To run the same validation locally with Docker, from the repository root:
@@ -34,7 +34,7 @@ docker run --rm \
   --volume "$PWD:/workspace:ro" \
   --workdir /workspace \
   ghcr.io/renovatebot/renovate:44.14.1 \
-  renovate-config-validator --no-global *.json
+  renovate-config-validator --no-global *.json helpers/*.json
 ```
 
 ## Renovate Config
@@ -64,9 +64,8 @@ To help teams see what configuration Renovate is using we have set `"printConfig
 
 ### Node preview package registries
 
-The `node-preview` preset looks up `@ministryofjustice/*` npm packages on the public npm registry.
-The more specific rule for `@ministryofjustice/hmpps-security-assurance-db-client` uses GitHub Packages (`https://npm.pkg.github.com`) instead.
-Keep this exception after the scope-wide rule so it takes precedence.
+The `node-preview` preset does not currently override npm registry selection. Configure registry
+rules in the consuming repository or deployment when packages need different registries.
 
 GitHub Packages requires authentication, including for public packages. Configure an npm `hostRules` entry matching `npm.pkg.github.com` with a token that has `read:packages` and access to the package, using your Renovate deployment's secure credential configuration.
 Do not commit plaintext tokens to this shared preset. Registry rules alone cannot fix missing credentials or package access.
