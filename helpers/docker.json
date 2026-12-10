@@ -5,6 +5,7 @@
       "labels": ["platform-updates", "renovate-rule-docker-01"],
       "matchDatasources": ["docker","docker-compose"],
       "groupName": "Platform Updates",
+      "groupSlug": "platform-updates",
       "matchUpdateTypes": [
         "digest",
         "patch",
