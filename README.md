@@ -75,9 +75,10 @@ These rules control Renovate lookups; they do not change the registry settings u
 
 ### Node preview updates
 
-The Node preview groups non-major npm dependency updates and applies a seven-day npm release
-cooldown. Node and npm engine updates are enabled; non-major Node engine, Volta and `.nvmrc`
-updates are grouped separately. Major updates remain separate for review.
+The Node preview groups npm dependency updates into separate non-major and major PRs and applies a
+seven-day npm release cooldown. Major dependency groups require manual review and can contain
+multiple breaking changes. Node and npm engine updates are enabled; Node engine, Volta and `.nvmrc`
+updates are grouped separately from npm runtime updates, with major upgrades grouped by target.
 
 Node Docker images are pinned by digest, while the shared Docker helper handles their updates and
 any image replacements, including its existing automerge rules. Use the preview preset for Node
