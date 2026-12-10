@@ -1,0 +1,116 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "packageRules": [
+    {
+      "description": "Wait seven days before proposing npm releases",
+      "matchDatasources": ["npm"],
+      "minimumReleaseAge": "7 days"
+    },
+    {
+      "description": "Keep npm dependency groups together by update class",
+      "matchManagers": ["npm"],
+      "matchDepTypes": [
+        "dependencies", "devDependencies", "optionalDependencies", "peerDependencies",
+        "resolutions", "overrides", "pnpm", "pnpm.overrides", "pnpm-workspace.overrides",
+        "pnpm.catalog.*", "yarn.catalog.*"
+      ],
+      "separateMinorPatch": false,
+      "separateMultipleMinor": false,
+      "separateMultipleMajor": false
+    },
+    {
+      "description": "Group non-major npm dependency updates and pins",
+      "matchManagers": ["npm"],
+      "matchDepTypes": [
+        "dependencies", "devDependencies", "optionalDependencies", "peerDependencies",
+        "resolutions", "overrides", "pnpm", "pnpm.overrides", "pnpm-workspace.overrides",
+        "pnpm.catalog.*", "yarn.catalog.*"
+      ],
+      "matchUpdateTypes": ["minor", "patch", "pin"],
+      "groupName": "npm non-major dependencies",
+      "groupSlug": "npm-non-major"
+    },
+    {
+      "description": "Group major npm dependency updates for manual review",
+      "matchManagers": ["npm"],
+      "matchDepTypes": [
+        "dependencies", "devDependencies", "optionalDependencies", "peerDependencies",
+        "resolutions", "overrides", "pnpm", "pnpm.overrides", "pnpm-workspace.overrides",
+        "pnpm.catalog.*", "yarn.catalog.*"
+      ],
+      "matchUpdateTypes": ["major"],
+      "groupName": "npm major dependencies",
+      "groupSlug": "npm-major",
+      "automerge": false
+    },
+    {
+      "description": "Enable Node.js and npm engine updates",
+      "matchManagers": ["npm"],
+      "matchDepTypes": ["engines"],
+      "matchPackageNames": ["node", "npm"],
+      "enabled": true
+    },
+    {
+      "description": "Keep different Node.js major targets separate",
+      "matchManagers": ["npm"],
+      "matchDepTypes": ["engines", "volta", "devEngines.runtime"],
+      "matchPackageNames": ["node"],
+      "separateMajorMinor": true,
+      "separateMultipleMajor": true
+    },
+    {
+      "description": "Group Node.js engine and Volta runtime updates",
+      "matchManagers": ["npm"],
+      "matchDepTypes": ["engines", "volta", "devEngines.runtime"],
+      "matchPackageNames": ["node"],
+      "matchUpdateTypes": ["major", "minor", "patch", "pin"],
+      "groupName": "Node.js runtime",
+      "groupSlug": "nodejs-runtime"
+    },
+    {
+      "description": "Keep different Node.js version file major targets separate",
+      "matchManagers": ["nvm"],
+      "matchPackageNames": ["node"],
+      "separateMajorMinor": true,
+      "separateMultipleMajor": true
+    },
+    {
+      "description": "Group Node.js version file updates",
+      "matchManagers": ["nvm"],
+      "matchPackageNames": ["node"],
+      "matchUpdateTypes": ["major", "minor", "patch", "pin"],
+      "groupName": "Node.js runtime",
+      "groupSlug": "nodejs-runtime"
+    },
+    {
+      "description": "Keep npm runtime major and non-major updates separate",
+      "matchManagers": ["npm"],
+      "matchDepTypes": ["engines", "volta", "packageManager", "devEngines.packageManager"],
+      "matchPackageNames": ["npm"],
+      "separateMajorMinor": true,
+      "separateMultipleMajor": false
+    },
+    {
+      "description": "Group npm engine and package-manager updates",
+      "matchManagers": ["npm"],
+      "matchDepTypes": ["engines", "volta", "packageManager", "devEngines.packageManager"],
+      "matchPackageNames": ["npm"],
+      "matchUpdateTypes": ["major", "minor", "patch", "pin"],
+      "groupName": "npm runtime",
+      "groupSlug": "npm-runtime"
+    },
+    {
+      "description": "Pin Node.js Docker images while retaining the shared Docker update rules",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": [
+        "node",
+        "library/node",
+        "docker.io/library/node",
+        "ghcr.io/ministryofjustice/hmpps-node",
+        "ghcr.io/ministryofjustice/hmpps-hardened-container-images/node-alpine",
+        "ghcr.io/ministryofjustice/hmpps-hardened-container-images/node-alpine-runtime"
+      ],
+      "pinDigests": true
+    }
+  ]
+}

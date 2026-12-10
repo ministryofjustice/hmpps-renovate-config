@@ -24,7 +24,7 @@ You can read more about sharable config presets on the [Renovate docs](https://d
 
 ## Validating configuration
 
-The [Validate Renovate config workflow](.github/workflows/validate-renovate-config.yml) checks all root-level JSON presets on pushes and pull requests, and can also be run manually.
+The [Validate Renovate config workflow](.github/workflows/validate-renovate-config.yml) checks root-level and helper JSON presets on pushes and pull requests, and can also be run manually.
 It uses Renovate's configuration validator in repository mode (`--no-global`) and fails on validation errors or warnings. Migration notices are reported but do not fail the check.
 
 To run the same validation locally with Docker, from the repository root:
@@ -34,8 +34,10 @@ docker run --rm \
   --volume "$PWD:/workspace:ro" \
   --workdir /workspace \
   ghcr.io/renovatebot/renovate:44.14.1 \
-  renovate-config-validator --no-global *.json
+  renovate-config-validator --no-global *.json helpers/*.json
 ```
+
+The workflow also tests the Node and Python preview rules with Renovate's packaged rule evaluator.
 
 ## Renovate Config
 
@@ -61,6 +63,32 @@ This is only a default and can be overriden in individual project configuration 
 You can override any of the configuration defined in `base.json` or the other presets by setting them in your repositories `renovate.json`
 
 To help teams see what configuration Renovate is using we have set `"printConfig": true` in `base.json` which logs the full resolved config each of the [GitHub App run logs](https://app.renovatebot.com/dashboard#github/ministryofjustice)
+
+### Node preview package registries
+
+The `node-preview` preset does not currently override npm registry selection. Configure registry
+rules in the consuming repository or deployment when packages need different registries.
+
+GitHub Packages requires authentication, including for public packages. Configure an npm `hostRules` entry matching `npm.pkg.github.com` with a token that has `read:packages` and access to the package, using your Renovate deployment's secure credential configuration.
+Do not commit plaintext tokens to this shared preset. Registry rules alone cannot fix missing credentials or package access.
+These rules control Renovate lookups; they do not change the registry settings used by application installs.
+
+### Node preview updates
+
+The Node preview groups npm dependency updates into separate non-major and major PRs and applies a
+seven-day npm release cooldown. Major dependency groups require manual review and can contain
+multiple breaking changes. Node and npm engine updates are enabled; Node engine, Volta and `.nvmrc`
+updates are grouped separately from npm runtime updates, with major upgrades grouped by target.
+
+Node Docker images are pinned by digest, while the shared Docker helper handles their updates and
+any image replacements, including its existing automerge rules. Use the preview preset for Node
+repositories containing `package.json`.
+Renovate cannot make its Docker rules conditional on another file being present, so the Docker rules
+also apply if the preset is used in a repository without `package.json`.
+
+The preview also groups PyPI dependency updates across Python package managers into separate
+non-major and major PRs. Major groups require manual review and can contain multiple breaking
+changes. Python runtime and Docker image updates are unaffected by these Python grouping rules.
 
 ### Grouping by release type, per package manager
 
