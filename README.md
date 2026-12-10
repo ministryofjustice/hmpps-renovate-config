@@ -37,7 +37,7 @@ docker run --rm \
   renovate-config-validator --no-global *.json helpers/*.json
 ```
 
-The workflow also tests the Node preview rules with Renovate's packaged rule evaluator.
+The workflow also tests the Node and Python preview rules with Renovate's packaged rule evaluator.
 
 ## Renovate Config
 
@@ -85,6 +85,10 @@ any image replacements, including its existing automerge rules. Use the preview 
 repositories containing `package.json`.
 Renovate cannot make its Docker rules conditional on another file being present, so the Docker rules
 also apply if the preset is used in a repository without `package.json`.
+
+The preview also groups PyPI dependency updates across Python package managers into separate
+non-major and major PRs. Major groups require manual review and can contain multiple breaking
+changes. Python runtime and Docker image updates are unaffected by these Python grouping rules.
 
 ### Grouping by release type, per package manager
 

@@ -3,6 +3,7 @@
   "extends": [
     "github>ministryofjustice/hmpps-renovate-config//helpers/docker#feat/heat-1705-optimise-renovate-config",
     "github>ministryofjustice/hmpps-renovate-config//helpers/node#feat/heat-1705-optimise-renovate-config",
+    "github>ministryofjustice/hmpps-renovate-config//helpers/python#feat/heat-1705-optimise-renovate-config",
     "github>ministryofjustice/hmpps-renovate-config//helpers/helm#feat/heat-1705-optimise-renovate-config",
     "github>ministryofjustice/hmpps-renovate-config//helpers/github-actions#feat/heat-1705-optimise-renovate-config"
   ],
