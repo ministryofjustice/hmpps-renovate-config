@@ -37,6 +37,8 @@ docker run --rm \
   renovate-config-validator --no-global *.json helpers/*.json
 ```
 
+The workflow also tests the Node preview rules with Renovate's packaged rule evaluator.
+
 ## Renovate Config
 
 Renovate has a lot of [Configuration Options](https://docs.renovatebot.com/configuration-options/) and the configuration in this project is relatively light touch to allow teams to setup what works for them.
@@ -70,6 +72,18 @@ rules in the consuming repository or deployment when packages need different reg
 GitHub Packages requires authentication, including for public packages. Configure an npm `hostRules` entry matching `npm.pkg.github.com` with a token that has `read:packages` and access to the package, using your Renovate deployment's secure credential configuration.
 Do not commit plaintext tokens to this shared preset. Registry rules alone cannot fix missing credentials or package access.
 These rules control Renovate lookups; they do not change the registry settings used by application installs.
+
+### Node preview updates
+
+The Node preview groups non-major npm dependency updates and applies a seven-day npm release
+cooldown. Node and npm engine updates are enabled; non-major Node engine, Volta and `.nvmrc`
+updates are grouped separately. Major updates remain separate for review.
+
+Node Docker images are pinned by digest, while the shared Docker helper handles their updates and
+any image replacements, including its existing automerge rules. Use the preview preset for Node
+repositories containing `package.json`.
+Renovate cannot make its Docker rules conditional on another file being present, so the Docker rules
+also apply if the preset is used in a repository without `package.json`.
 
 ### Grouping by release type, per package manager
 

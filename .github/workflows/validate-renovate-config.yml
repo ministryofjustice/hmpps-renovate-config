@@ -26,3 +26,12 @@ jobs:
             --workdir /workspace \
             ghcr.io/renovatebot/renovate:44.14.1 \
             renovate-config-validator --no-global *.json helpers/*.json
+
+      - name: Test Node preview rules
+        run: |
+          docker run --rm --network none \
+            --volume "$PWD:/workspace:ro" \
+            --workdir /workspace \
+            --entrypoint /usr/local/renovate/node \
+            ghcr.io/renovatebot/renovate:44.14.1 \
+            --test tests/node-preset.test.mjs

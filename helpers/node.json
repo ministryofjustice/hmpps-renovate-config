@@ -1,1 +1,55 @@
-{}
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "packageRules": [
+    {
+      "description": "Wait seven days before proposing npm releases",
+      "matchDatasources": ["npm"],
+      "minimumReleaseAge": "7 days"
+    },
+    {
+      "description": "Group non-major npm dependency updates",
+      "matchManagers": ["npm"],
+      "matchDepTypes": ["dependencies", "devDependencies", "optionalDependencies", "peerDependencies"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "npm non-major dependencies",
+      "groupSlug": "npm-non-major"
+    },
+    {
+      "description": "Enable Node.js and npm engine updates",
+      "matchManagers": ["npm"],
+      "matchDepTypes": ["engines"],
+      "matchPackageNames": ["node", "npm"],
+      "enabled": true
+    },
+    {
+      "description": "Group non-major Node.js engine and Volta runtime updates",
+      "matchManagers": ["npm"],
+      "matchDepTypes": ["engines", "volta", "devEngines.runtime"],
+      "matchPackageNames": ["node"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "Node.js runtime",
+      "groupSlug": "nodejs-runtime"
+    },
+    {
+      "description": "Group non-major Node.js version file updates",
+      "matchManagers": ["nvm"],
+      "matchPackageNames": ["node"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "Node.js runtime",
+      "groupSlug": "nodejs-runtime"
+    },
+    {
+      "description": "Pin Node.js Docker images while retaining the shared Docker update rules",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": [
+        "node",
+        "library/node",
+        "docker.io/library/node",
+        "ghcr.io/ministryofjustice/hmpps-node",
+        "ghcr.io/ministryofjustice/hmpps-hardened-container-images/node-alpine",
+        "ghcr.io/ministryofjustice/hmpps-hardened-container-images/node-alpine-runtime"
+      ],
+      "pinDigests": true
+    }
+  ]
+}
