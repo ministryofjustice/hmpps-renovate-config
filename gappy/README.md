@@ -1,6 +1,77 @@
 # Gappy
 
-## Baseline versus optimised configuration forecasts
+Gappy compares dependency updates found by Dependabot and Renovate. It can also
+estimate how often those updates might become pull requests under different
+configurations. Scans are read-only: Gappy does not create pull requests or change
+the target repository.
+
+## Getting Started
+
+### Requirements
+
+Install Python 3.12 or newer, [uv](https://docs.astral.sh/uv/), Git, Docker with
+Buildx, and the [Dependabot CLI](https://github.com/dependabot/cli/blob/main/README.md)
+at version 1.94.0. Docker must be running, and `dependabot --version` must work in
+your terminal. `uv sync` installs Gappy's Python dependencies, not the CLI.
+
+### Install and run
+
+From the `gappy/` directory:
+
+```sh
+uv sync --locked --extra dev
+uv run gappy full --repository ministryofjustice/hmpps-developer-portal --no-mirror
+```
+
+`--no-mirror` connects directly to registries. If you already run
+[Gappy's local registry mirror](#shared-registry-proxy-with-nexus), omit that option.
+The command compares both scanners using the
+baseline and `optimised/` configurations. Open the `comparison.html` path printed
+when the run finishes; results are saved under `gappy-results/`.
+
+To scan a local checkout instead of cloning the repository:
+
+```sh
+uv run gappy full --repository owner/name \
+  --source /path/to/checkout --ref COMMIT --no-mirror
+```
+
+By default, Gappy reads the baseline configs from the current directory and the
+optimised configs from its `optimised/` subdirectory. Use `--config-dir` if you run
+Gappy from another directory. Public repositories can usually be scanned without
+a GitHub token; for private sources or rate limits, see
+[GitHub authentication](#github-authentication).
+
+## High-level guide
+
+### Compare configurations
+
+`gappy full` compares what each scanner finds using the baseline and optimised
+configs. The report shows four results side by side. It is an offline comparison,
+not a test of which configuration is universally better.
+
+### Forecast likely pull-request activity
+
+`gappy forecast` uses observed updates, schedules and current pull-request state to
+estimate future pull-request activity. It is a forecast, not a promise or a record
+of pull requests Gappy created. See [Forecasting reference](#forecasting-reference)
+for the model's assumptions and limitations.
+
+### Read the results
+
+| Result | Plain-language meaning |
+|---|---|
+| Up to date | The scanner completed its lookup and recommends no update. |
+| Out of date | The scanner recommends a different version or digest. |
+| Deferred | An update is known but a policy is holding it back. |
+| Unknown or incomplete | There is not enough evidence to decide; this does not mean “up to date.” |
+
+The HTML report is self-contained and works offline. Filters change only what is
+shown in the tables, not the saved scan data or summary counts.
+
+## Technical reference
+
+### Forecasting reference
 
 `forecast` evaluates **four independent scenarios** for one repository: Dependabot
 baseline/optimised and Renovate baseline/optimised. Results appear together in an
@@ -48,7 +119,7 @@ existing Gappy defaults, with explicit schedule/limit settings. They are not a c
 of universally better policies; review the Helm directory and organisation-specific
 preset before applying them to another repository.
 
-### Forecast confidence and limits
+#### Forecast confidence and limits
 
 These are **read-only predictions, not actual raised PRs**. Gappy captures paginated
 GitHub PR state once with an explicitly selected token and reuses it across independent
@@ -99,25 +170,10 @@ if toolchains, cache modes or recorded registry transport overrides differ betwe
 baseline and optimised executions; a configuration change alone must not receive credit
 for an incomparable run.
 
-Python/Click CLI comparing the dependencies **discovered** and updates **recommended**
-by Dependabot and Renovate using Docker and Gappy's root-level scanner configurations.
+### Full scans and comparison options
 
-## Run
-
-```sh
-uv sync --locked --extra dev
-uv run gappy full --repository ministryofjustice/hmpps-developer-portal
-```
-
-Requires Python 3.12+, Git, Docker with Buildx, and Dependabot CLI 1.94.0 on PATH.
-Without `--source`, Gappy clones a temporary GitHub checkout and selects `HEAD`.
-Use an existing checkout and tracked revision with:
-
-```sh
-uv run gappy full --repository owner/name --source /path/to/checkout --ref COMMIT
-```
-
-For the baseline, Gappy freezes the target's tracked revision, then copies `dependabot.yml` and
+Without `--source`, Gappy clones a temporary checkout and uses the target's `HEAD`.
+For the baseline, it freezes the target's tracked revision, then copies `dependabot.yml` and
 `renovate.json` from the current directory (run from Gappy's root) into that disposable
 snapshot as `.github/dependabot.yml` and `renovate.json`. Both scanners receive identical
 effective snapshots and configuration hashes. Edits to those supplied configs take effect
@@ -200,7 +256,7 @@ only an exact local manager/datasource/package scope, **not proof that every rul
 condition or action applied**. Complex filename, version, or update-type selectors
 are not guessed. Old exports remain readable but cannot reconstruct missing labels.
 
-### GHCR hmpps-node coverage and migration
+#### GHCR hmpps-node coverage and migration
 
 The optimised Renovate config explicitly enables Docker lookups and digest pinning
 for `ghcr.io/ministryofjustice/hmpps-node` across enabled Docker managers, including
@@ -384,7 +440,7 @@ needed; raising the timeout does not fix authentication failures or rate limits.
 Timed-out jobs remain partial rather than being reported as successful.
 `--registry-ca` supplies an explicit trusted CA; TLS verification is never disabled.
 
-### Overall optimisation score
+#### Overall optimisation score
 
 Four-column configuration reports include a relative score out of 100 and tied
 rankings for each scanner/configuration. JSON exports contain the same breakdown
@@ -423,7 +479,7 @@ TLS gateway for Docker Hub lookups. Port 8085 serves plain HTTP for explicit hos
 pulls; using `https://host.docker.internal:8085` causes TLS protocol errors.
 If you explicitly pass `--docker-mirror`, ensure it selects the correct TLS endpoint.
 
-### Raw scanner logs
+#### Raw scanner logs
 
 `scan`, `full` and `forecast` automatically save native scanner stdout and stderr
 (combined) under `logs/` in the results directory. With explicit scan JSON paths,
@@ -444,7 +500,7 @@ Logs may still contain private repository details or other sensitive scanner
 output: review them before sharing. Raw logs have no size limit, so ensure enough
 disk space. Existing results cannot acquire historical logs; rerun the scanners.
 
-### Corporate HTTPS inspection
+#### Corporate HTTPS inspection
 
 Containers do not inherit the Mac/Windows trust store. Dependabot's Docker client can
 report `private_source_timed_out` for a registry-client failure caused by missing TLS
@@ -478,7 +534,7 @@ Chrome, including diagnostic reports from partial scans. The default does not la
 browser. Chrome must be installed (on Linux/Windows its executable must be on PATH).
 Launch failures are explicit errors; generated reports remain saved.
 
-## GitHub authentication
+### GitHub authentication
 
 Authentication is **opt-in** on `scan` and `full` with `--github-token-env NAME`.
 The argument is an environment variable **name**, never the token itself. For example,
@@ -568,7 +624,7 @@ For an explicit authenticated GitHub Actions smoke test, securely set
 `uv run pytest -o addopts= -m integration tests/test_auth_integration.py -q`.
 It skips when that variable is unset; it never obtains a token from GitHub CLI automatically.
 
-## Scan performance
+### Scan performance
 
 Dependabot runs up to **two ecosystems concurrently** by default. Each ecosystem has
 an isolated temporary source copy, and its directories/jobs remain sequential so
@@ -602,7 +658,7 @@ The official npm `latest` manifest checked during this change was also AMD64-onl
 no native ARM64 image was verified, so Gappy retains its tested digest rather than
 guessing an image or silently upgrading the scanner.
 
-## Persistent download caches
+### Persistent download caches
 
 `scan` and `full` reuse Docker named cache volumes **by default**. No extra argument
 is needed. For isolated fresh-cache runs:
@@ -657,7 +713,7 @@ Inspect with `docker volume ls --filter label=io.gappy.cache=true`; remove only 
 exact, unused cache volume with `docker volume rm VOLUME_NAME`. No automatic pruning
 or broad Docker cleanup is performed.
 
-### Shared registry proxy with Nexus
+#### Shared registry proxy with Nexus
 
 For caching public package metadata and downloads across scanners, Gappy defaults to Nexus
 proxies, not just their incompatible native download caches. This setup targets Docker
@@ -728,7 +784,7 @@ interactive initializer with the current admin password; do not reset Nexus or d
 Nexus administration is at `http://localhost:8081`. The TLS gateway is required for the
 Dependabot proxy: simply pointing both scanners at Nexus's plaintext port is insufficient.
 
-#### Nexus outbound TLS behind HTTPS inspection
+##### Nexus outbound TLS behind HTTPS inspection
 
 Scanner `--source-ca` trust does not configure Nexus's separate JVM. If Nexus logs
 `PKIX path building failed`, obtain your organization's approved public CA bundle
@@ -799,7 +855,7 @@ Effective snapshot hashes, mirror fingerprints and warnings record these overrid
 using the gateway CA (auto-selected or `--registry-ca`); TLS verification is never disabled. Other ecosystems retain their native
 caches and need separately configured Nexus repositories.
 
-#### Direct Docker image pulls through Nexus
+##### Direct Docker image pulls through Nexus
 
 If Nexus has a `docker-group` repository (Docker Hub plus GHCR proxies) with HTTP
 connector port 8085, the gateway exposes it for explicit host pulls:
@@ -837,7 +893,7 @@ For the additional Nexus scenarios, also set `GAPPY_TEST_NEXUS_DOCKER_URL`,
 Unset scenarios skip explicitly. The pip scenario verifies Renovate lookup and Dependabot's
 external-code safety diagnostic, not a successful Dependabot pip update.
 
-## What the report tells you
+### Detailed report reference
 
 The comparison population is the union of **direct native scanner discoveries**, grouped
 by ecosystem, canonical package name and manifest. Each side retains reported installed
@@ -909,7 +965,7 @@ already up to date or no newer eligible version is available under the scanned c
 it does not certify the latest published release. Policy exclusions, deferrals and
 unknown/incomplete lookups have separate labels and are never presented as up to date.
 
-## Ecosystems and local policy
+### Ecosystems and local policy
 
 Dependabot runs a separate native job for each configured ecosystem/directory.
 Mappings include npm, GitHub Actions, Docker/Compose, Helm, pip, uv, Maven, Gradle,
@@ -981,7 +1037,7 @@ incremental; see the task list rather than assuming exact hosted-service parity.
 Non-SemVer versions, tags and digests are retained as native values, not coerced into
 npm patch arithmetic.
 
-## Separate scan and offline comparison
+### Separate scan and offline comparison
 
 ```sh
 uv run gappy scan --repository owner/name
@@ -1002,7 +1058,7 @@ missed by both scanners, an independent inventory can mark the opportunity with
 Older inventory entries without this field are assessed only when a scan establishes
 the same direct dependency/manifest context. Excluded counts and warnings are reported.
 
-## Safety and development
+### Safety and development
 
 Scanners do not create remote PRs or push commits. Dependabot proposal events are
 local observations. Scripts/plugins are disabled where supported, Dependabot rejects
