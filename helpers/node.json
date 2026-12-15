@@ -112,7 +112,7 @@
       "groupSlug": "npm-runtime"
     },
     {
-      "description": "Pin Node.js Docker images while retaining the shared Docker update rules",
+      "description": "Pin Node.js Docker images and keep their updates together",
       "matchDatasources": ["docker"],
       "matchPackageNames": [
         "node",

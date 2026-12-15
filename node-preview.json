@@ -7,5 +7,11 @@
     "github>ministryofjustice/hmpps-renovate-config//helpers/helm#feat/heat-1705-optimise-renovate-config",
     "github>ministryofjustice/hmpps-renovate-config//helpers/github-actions#feat/heat-1705-optimise-renovate-config"
   ],
-  "prHourlyLimit": 0
+  "prHourlyLimit": 0,
+  "minimumReleaseAge": "7 days",
+  "minimumReleaseAgeBehaviour": "timestamp-required",
+  "internalChecksFilter": "strict",
+  "vulnerabilityAlerts": {
+    "minimumReleaseAge": "7 days"
+  }
 }

@@ -92,6 +92,8 @@ test('groups Node image updates without changing replacement policy', async () =
   assert.equal(update.platformAutomerge, false)
   assert.equal(replacement.replacementName, 'ghcr.io/ministryofjustice/hmpps-hardened-container-images/node-alpine')
   assert.equal(replacement.groupSlug, 'platform-updates')
+  assert.equal(replacement.platformAutomerge, true)
+  assert.equal(replacement.branchPrefix, 'feat/heat-1708-hardened-docker-image')
   assert.equal(other.pinDigests, undefined)
   assert.equal(similar.pinDigests, undefined)
 })
@@ -126,7 +128,7 @@ test('groups extracted Node runtimes across version files, workflow and Docker i
     '.github/workflows/test.yml',
   )
   const entries = [
-    ['npm', extractPackageJson({ engines: { node: '24' } }, 'package.json').deps.find(dep => dep.depName === 'node'), 'major'],
+    ['npm', extractPackageJson({ name: 'fixture', engines: { node: '24' } }, 'package.json').deps.find(dep => dep.depName === 'node'), 'major'],
     ['nvm', extractNvm('24').deps[0], 'major'],
     ['nodenv', extractNodenv('24').deps[0], 'minor'],
     ['asdf', extractAsdf('nodejs 24.0.0\n').deps[0], 'major'],

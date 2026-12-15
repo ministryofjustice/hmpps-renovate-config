@@ -25,6 +25,26 @@ test('preview includes the Python helper', () => {
   assert.ok(preview.extends.some(preset => preset.includes('//helpers/python#')))
 })
 
+test('preview retains the seven-day cooldown across package and runtime rules', async () => {
+  const dependencies = [
+    { manager: 'npm', datasource: 'npm', depType: 'dependencies', depName: 'express', packageName: 'express' },
+    { manager: 'pep621', datasource: 'pypi', depType: 'project.dependencies', depName: 'requests', packageName: 'requests' },
+    { manager: 'pep621', datasource: 'python-version', depType: 'requires-python', packageName: 'python' },
+    { manager: 'nvm', datasource: 'node-version', depName: 'node', packageName: 'node' },
+    { manager: 'github-actions', datasource: 'github-releases', depType: 'uses-with', depName: 'python', packageName: 'actions/python-versions' },
+    { manager: 'github-actions', datasource: 'github-tags', depType: 'action', depName: 'actions/checkout', packageName: 'actions/checkout' },
+    { manager: 'dockerfile', datasource: 'docker', depName: 'python', packageName: 'python' },
+    { manager: 'dockerfile', datasource: 'docker', depName: 'node', packageName: 'node', currentValue: '24-alpine' },
+  ]
+  for (const dep of dependencies) {
+    const config = await evaluate({ ...getConfig(), ...preview, ...dep, updateType: 'minor' })
+    assert.equal(config.minimumReleaseAge, '7 days', dep.packageName)
+    assert.equal(config.minimumReleaseAgeBehaviour, 'timestamp-required')
+    assert.equal(config.internalChecksFilter, 'strict')
+  }
+  assert.equal(preview.vulnerabilityAlerts.minimumReleaseAge, '7 days')
+})
+
 test('groups extracted Python packages across managers by update type', async () => {
   const project = await extractPep621(
     '[project]\nname = "example"\nversion = "1.0.0"\nrequires-python = ">=3.10"\ndependencies = ["requests>=2.0"]\n',
@@ -89,4 +109,12 @@ test('groups extracted Python runtimes across project, version files, workflow a
     return config.branchName
   }))
   assert.equal(new Set(branches).size, 1)
+
+  const unrelated = await evaluate({
+    manager: 'github-actions', depType: 'uses-with', depName: 'node',
+    packageName: 'actions/node-versions', datasource: 'github-releases', updateType: 'major',
+  })
+  assert.equal(unrelated.groupSlug, 'nodejs-runtime')
+  const otherImage = await evaluate({ manager: 'dockerfile', datasource: 'docker', packageName: 'postgres', updateType: 'minor' })
+  assert.equal(otherImage.groupSlug, 'platform-updates')
 })

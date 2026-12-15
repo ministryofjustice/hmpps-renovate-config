@@ -75,9 +75,9 @@ These rules control Renovate lookups; they do not change the registry settings u
 
 ### Node preview updates
 
-The Node preview groups npm dependency updates into separate non-major and major PRs and applies a
-seven-day npm release cooldown. Major dependency groups require manual review and can contain
-multiple breaking changes. Node and npm engine updates are enabled. Node runtime updates are grouped
+The Node preview groups npm dependency updates into separate non-major and major PRs. Major
+dependency groups require manual review and can contain multiple breaking changes. Node and npm
+engine updates are enabled. Node runtime updates are grouped
 separately from npm runtime updates and npm dependencies. The Node runtime group includes engines,
 Volta, `.nvmrc`, `.node-version`, `.tool-versions`, GitHub Actions `node-version` inputs, and the
 configured Node Docker images.
@@ -92,6 +92,12 @@ same branch as version-file updates. Major and non-major runtime changes can app
 Renovate does not guarantee that different sources offer or select the same version. Review the
 versions and test compatibility before merging. Existing Node image replacement PRs retain the
 shared Docker replacement policy. Docker rules also apply in repositories without `package.json`.
+
+The preview applies a seven-day minimum release age across its updates, including vulnerability
+alerts, which may delay security fixes. Renovate holds updates without a release timestamp. This can
+prevent Python `requires-python`, GHCR image and lockfile maintenance updates from appearing or
+joining runtime PRs. The cooldown applies to Renovate's proposed updates; it does not guarantee
+that all transitive dependencies introduced during lockfile generation have aged for seven days.
 
 ### Grouping by release type, per package manager
 
