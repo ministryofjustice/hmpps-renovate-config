@@ -77,18 +77,21 @@ These rules control Renovate lookups; they do not change the registry settings u
 
 The Node preview groups npm dependency updates into separate non-major and major PRs and applies a
 seven-day npm release cooldown. Major dependency groups require manual review and can contain
-multiple breaking changes. Node and npm engine updates are enabled; Node engine, Volta and `.nvmrc`
-updates are grouped separately from npm runtime updates, with major upgrades grouped by target.
-
-Node Docker images are pinned by digest, while the shared Docker helper handles their updates and
-any image replacements, including its existing automerge rules. Use the preview preset for Node
-repositories containing `package.json`.
-Renovate cannot make its Docker rules conditional on another file being present, so the Docker rules
-also apply if the preset is used in a repository without `package.json`.
+multiple breaking changes. Node and npm engine updates are enabled. Node runtime updates are grouped
+separately from npm runtime updates and npm dependencies. The Node runtime group includes engines,
+Volta, `.nvmrc`, `.node-version`, `.tool-versions`, GitHub Actions `node-version` inputs, and the
+configured Node Docker images.
 
 The preview also groups PyPI dependency updates across Python package managers into separate
 non-major and major PRs. Major groups require manual review and can contain multiple breaking
-changes. Python runtime and Docker image updates are unaffected by these Python grouping rules.
+changes. A separate Python runtime group includes `requires-python`, `.python-version`,
+`.tool-versions`, GitHub Actions `python-version` inputs, and official Python Docker images.
+
+Runtime PRs require manual review and use the `renovate/` branch prefix so Docker updates share the
+same branch as version-file updates. Major and non-major runtime changes can appear together;
+Renovate does not guarantee that different sources offer or select the same version. Review the
+versions and test compatibility before merging. Existing Node image replacement PRs retain the
+shared Docker replacement policy. Docker rules also apply in repositories without `package.json`.
 
 ### Grouping by release type, per package manager
 

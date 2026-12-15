@@ -51,36 +51,48 @@
       "enabled": true
     },
     {
-      "description": "Keep different Node.js major targets separate",
-      "matchManagers": ["npm"],
-      "matchDepTypes": ["engines", "volta", "devEngines.runtime"],
-      "matchPackageNames": ["node"],
-      "separateMajorMinor": true,
-      "separateMultipleMajor": true
-    },
-    {
       "description": "Group Node.js engine and Volta runtime updates",
       "matchManagers": ["npm"],
       "matchDepTypes": ["engines", "volta", "devEngines.runtime"],
       "matchPackageNames": ["node"],
-      "matchUpdateTypes": ["major", "minor", "patch", "pin"],
       "groupName": "Node.js runtime",
-      "groupSlug": "nodejs-runtime"
-    },
-    {
-      "description": "Keep different Node.js version file major targets separate",
-      "matchManagers": ["nvm"],
-      "matchPackageNames": ["node"],
-      "separateMajorMinor": true,
-      "separateMultipleMajor": true
+      "groupSlug": "nodejs-runtime",
+      "branchPrefix": "renovate/",
+      "separateMajorMinor": false,
+      "separateMultipleMajor": false,
+      "separateMultipleMinor": false,
+      "separateMinorPatch": false,
+      "automerge": false,
+      "platformAutomerge": false
     },
     {
       "description": "Group Node.js version file updates",
-      "matchManagers": ["nvm"],
-      "matchPackageNames": ["node"],
-      "matchUpdateTypes": ["major", "minor", "patch", "pin"],
+      "matchManagers": ["nvm", "nodenv", "asdf"],
+      "matchDepNames": ["node"],
       "groupName": "Node.js runtime",
-      "groupSlug": "nodejs-runtime"
+      "groupSlug": "nodejs-runtime",
+      "branchPrefix": "renovate/",
+      "separateMajorMinor": false,
+      "separateMultipleMajor": false,
+      "separateMultipleMinor": false,
+      "separateMinorPatch": false,
+      "automerge": false,
+      "platformAutomerge": false
+    },
+    {
+      "description": "Group Node.js versions in GitHub Actions",
+      "matchManagers": ["github-actions"],
+      "matchDepTypes": ["uses-with"],
+      "matchDepNames": ["node"],
+      "groupName": "Node.js runtime",
+      "groupSlug": "nodejs-runtime",
+      "branchPrefix": "renovate/",
+      "separateMajorMinor": false,
+      "separateMultipleMajor": false,
+      "separateMultipleMinor": false,
+      "separateMinorPatch": false,
+      "automerge": false,
+      "platformAutomerge": false
     },
     {
       "description": "Keep npm runtime major and non-major updates separate",
@@ -110,7 +122,29 @@
         "ghcr.io/ministryofjustice/hmpps-hardened-container-images/node-alpine",
         "ghcr.io/ministryofjustice/hmpps-hardened-container-images/node-alpine-runtime"
       ],
-      "pinDigests": true
+      "pinDigests": true,
+      "separateMajorMinor": false,
+      "separateMultipleMajor": false,
+      "separateMultipleMinor": false,
+      "separateMinorPatch": false
+    },
+    {
+      "description": "Group Node.js Docker image updates",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": [
+        "node",
+        "library/node",
+        "docker.io/library/node",
+        "ghcr.io/ministryofjustice/hmpps-node",
+        "ghcr.io/ministryofjustice/hmpps-hardened-container-images/node-alpine",
+        "ghcr.io/ministryofjustice/hmpps-hardened-container-images/node-alpine-runtime"
+      ],
+      "matchUpdateTypes": ["major", "minor", "patch", "pin", "pinDigest", "digest"],
+      "groupName": "Node.js runtime",
+      "groupSlug": "nodejs-runtime",
+      "branchPrefix": "renovate/",
+      "automerge": false,
+      "platformAutomerge": false
     }
   ]
 }

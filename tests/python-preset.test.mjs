@@ -4,14 +4,22 @@ import { test } from 'node:test'
 import { applyPackageRules } from '/usr/local/renovate/dist/util/package-rules/index.js'
 import { extractPackageFile as extractPep621 } from '/usr/local/renovate/dist/modules/manager/pep621/extract.js'
 import { extractPackageFile as extractRequirements } from '/usr/local/renovate/dist/modules/manager/pip_requirements/extract.js'
+import { extractPackageFile as extractPyenv } from '/usr/local/renovate/dist/modules/manager/pyenv/extract.js'
+import { extractPackageFile as extractAsdf } from '/usr/local/renovate/dist/modules/manager/asdf/extract.js'
+import { extractPackageFile as extractDocker } from '/usr/local/renovate/dist/modules/manager/dockerfile/extract.js'
+import { extractPackageFile as extractGithubActions } from '/usr/local/renovate/dist/modules/manager/github-actions/extract.js'
 import { getConfig } from '/usr/local/renovate/dist/config/defaults.js'
 import { GlobalConfig } from '/usr/local/renovate/dist/config/global.js'
 import { generateBranchName } from '/usr/local/renovate/dist/workers/repository/updates/branch-name.js'
 
 GlobalConfig.set({ localDir: '/workspace' })
 const python = JSON.parse(await readFile('helpers/python.json', 'utf8'))
+const docker = JSON.parse(await readFile('helpers/docker.json', 'utf8'))
+const node = JSON.parse(await readFile('helpers/node.json', 'utf8'))
+const actions = JSON.parse(await readFile('helpers/github-actions.json', 'utf8'))
 const preview = JSON.parse(await readFile('node-preview.json', 'utf8'))
-const evaluate = dependency => applyPackageRules({ ...dependency, packageRules: python.packageRules }, 'update-type')
+const packageRules = [...docker.packageRules, ...node.packageRules, ...python.packageRules, ...actions.packageRules]
+const evaluate = dependency => applyPackageRules({ ...dependency, packageRules }, 'update-type')
 
 test('preview includes the Python helper', () => {
   assert.ok(preview.extends.some(preset => preset.includes('//helpers/python#')))
@@ -47,7 +55,38 @@ test('groups extracted Python packages across managers by update type', async ()
   assert.equal(major.automerge, false)
 
   const runtime = project.deps.find(dep => dep.depType === 'requires-python')
-  assert.equal((await evaluate({ ...runtime, manager: 'pep621', updateType: 'minor' })).groupSlug, undefined)
+  assert.equal((await evaluate({ ...runtime, manager: 'pep621', updateType: 'minor' })).groupSlug, 'python-runtime')
   assert.equal((await evaluate({ datasource: 'npm', manager: 'npm', updateType: 'minor' })).groupSlug, undefined)
   assert.equal((await evaluate({ datasource: 'pypi', updateType: 'digest' })).groupSlug, undefined)
+})
+
+test('groups extracted Python runtimes across project, version files, workflow and Docker into one branch', async () => {
+  const project = await extractPep621(
+    '[project]\nname = "example"\nversion = "1.0.0"\nrequires-python = ">=3.13"\n',
+    'pyproject.toml',
+    {},
+  )
+  const workflow = extractGithubActions(
+    "jobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/setup-python@v5\n        with:\n          python-version: '3.13'\n",
+    '.github/workflows/test.yml',
+  )
+  const entries = [
+    ['pep621', project.deps.find(dep => dep.depType === 'requires-python'), 'minor'],
+    ['pyenv', extractPyenv('3.13').deps[0], 'minor'],
+    ['asdf', extractAsdf('python 3.13.0\n').deps[0], 'minor'],
+    ['github-actions', workflow.deps.find(dep => dep.depName === 'python'), 'minor'],
+    ['dockerfile', extractDocker('FROM python:3.13-slim\n', 'Dockerfile', {}).deps[0], 'major'],
+  ]
+  const branches = await Promise.all(entries.map(async ([manager, dep, updateType]) => {
+    assert.ok(dep, manager)
+    const config = await evaluate({
+      ...getConfig(), ...dep, manager, packageName: dep.packageName ?? dep.depName,
+      updateType, newMajor: 3, newMinor: 14,
+    })
+    assert.equal(config.automerge, false)
+    assert.equal(config.platformAutomerge, false)
+    generateBranchName(config)
+    return config.branchName
+  }))
+  assert.equal(new Set(branches).size, 1)
 })

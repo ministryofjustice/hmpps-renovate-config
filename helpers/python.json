@@ -22,6 +22,72 @@
       "groupName": "Python major dependencies",
       "groupSlug": "python-major",
       "automerge": false
+    },
+    {
+      "description": "Group Python version files",
+      "matchManagers": ["pyenv", "asdf"],
+      "matchDepNames": ["python"],
+      "groupName": "Python runtime",
+      "groupSlug": "python-runtime",
+      "branchPrefix": "renovate/",
+      "separateMajorMinor": false,
+      "separateMultipleMajor": false,
+      "separateMultipleMinor": false,
+      "separateMinorPatch": false,
+      "automerge": false,
+      "platformAutomerge": false
+    },
+    {
+      "description": "Group Python project runtime constraints",
+      "matchManagers": ["pep621"],
+      "matchDepTypes": ["requires-python"],
+      "matchPackageNames": ["python"],
+      "groupName": "Python runtime",
+      "groupSlug": "python-runtime",
+      "branchPrefix": "renovate/",
+      "separateMajorMinor": false,
+      "separateMultipleMajor": false,
+      "separateMultipleMinor": false,
+      "separateMinorPatch": false,
+      "automerge": false,
+      "platformAutomerge": false
+    },
+    {
+      "description": "Group Python versions in GitHub Actions",
+      "matchManagers": ["github-actions"],
+      "matchDepTypes": ["uses-with"],
+      "matchDepNames": ["python"],
+      "groupName": "Python runtime",
+      "groupSlug": "python-runtime",
+      "branchPrefix": "renovate/",
+      "separateMajorMinor": false,
+      "separateMultipleMajor": false,
+      "separateMultipleMinor": false,
+      "separateMinorPatch": false,
+      "automerge": false,
+      "platformAutomerge": false
+    },
+    {
+      "description": "Keep Python image updates together by runtime",
+      "matchManagers": ["dockerfile", "docker-compose", "github-actions", "helm-values"],
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["python", "library/python", "docker.io/library/python"],
+      "separateMajorMinor": false,
+      "separateMultipleMajor": false,
+      "separateMultipleMinor": false,
+      "separateMinorPatch": false
+    },
+    {
+      "description": "Group Python image updates",
+      "matchManagers": ["dockerfile", "docker-compose", "github-actions", "helm-values"],
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["python", "library/python", "docker.io/library/python"],
+      "matchUpdateTypes": ["major", "minor", "patch", "pin", "pinDigest", "digest"],
+      "groupName": "Python runtime",
+      "groupSlug": "python-runtime",
+      "branchPrefix": "renovate/",
+      "automerge": false,
+      "platformAutomerge": false
     }
   ]
 }
