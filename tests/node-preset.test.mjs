@@ -9,6 +9,7 @@ import { extractPackageFile as extractAsdf } from '/usr/local/renovate/dist/modu
 import { extractPackageFile as extractDocker } from '/usr/local/renovate/dist/modules/manager/dockerfile/extract.js'
 import { extractPackageFile as extractGithubActions } from '/usr/local/renovate/dist/modules/manager/github-actions/extract.js'
 import { getConfig } from '/usr/local/renovate/dist/config/defaults.js'
+import { compile } from '/usr/local/renovate/dist/util/template/index.js'
 import { generateBranchName } from '/usr/local/renovate/dist/workers/repository/updates/branch-name.js'
 
 const node = JSON.parse(await readFile('helpers/node.json', 'utf8'))
@@ -17,6 +18,30 @@ const actions = JSON.parse(await readFile('helpers/github-actions.json', 'utf8')
 const preview = JSON.parse(await readFile('node-preview.json', 'utf8'))
 const packageRules = [...docker.packageRules, ...node.packageRules, ...actions.packageRules]
 const evaluate = dependency => applyPackageRules({ ...dependency, packageRules }, 'update-type')
+
+test('pins external actions before lookup and retains their version comment', async () => {
+  const workflow = extractGithubActions(
+    "jobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4.2.2\n      - uses: ministryofjustice/example-action@v1.0.0\n      - uses: actions/setup-python@v5\n        with:\n          python-version: '3.13'\n",
+    '.github/workflows/test.yml',
+  )
+  const action = workflow.deps.find(dep => dep.depName === 'actions/checkout')
+  const ministry = workflow.deps.find(dep => dep.depName === 'ministryofjustice/example-action')
+  const runtime = workflow.deps.find(dep => dep.depName === 'python')
+  const evaluateExtracted = dep => applyPackageRules({
+    ...dep, manager: 'github-actions', packageName: dep.packageName ?? dep.depName,
+    pinDigests: false, packageRules: actions.packageRules,
+  }, 'pre-lookup')
+  assert.equal((await evaluateExtracted(action)).pinDigests, true)
+  assert.equal((await evaluateExtracted(ministry)).pinDigests, false)
+  assert.equal((await evaluateExtracted(runtime)).pinDigests, false)
+  assert.equal((await evaluateExtracted({ ...action, depType: 'workflow' })).pinDigests, true)
+  assert.equal((await evaluateExtracted({ ...action, depType: 'container' })).pinDigests, false)
+  const digest = '0123456789abcdef0123456789abcdef01234567'
+  assert.equal(
+    compile(action.autoReplaceStringTemplate, { ...action, newDigest: digest, newValue: 'v4.2.2' }),
+    `actions/checkout@${digest} # v4.2.2`,
+  )
+})
 
 test('preview groups non-major npm and Python dependencies together', async () => {
   const dependencies = [

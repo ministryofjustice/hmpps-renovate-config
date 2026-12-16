@@ -5,9 +5,18 @@
   ],
   "packageRules": [
     {
+      "description": "Pin non-ministryofjustice GitHub Actions and workflows to digests",
+      "matchManagers": ["github-actions"],
+      "matchDepTypes": ["action", "workflow"],
+      "excludeDepTypes": ["uses-with-digest", "uses-with-tag"],
+      "matchPackageNames": ["!ministryofjustice/**"],
+      "pinDigests": true
+    },
+    {
       "description": "Automerge minor, patch, and digest updates to GitHub Actions and pin digests",
       "matchManagers": ["github-actions"],
       "labels": ["actions-1"],
+      "matchDepTypes": ["action", "workflow"],
       "matchUpdateTypes": ["minor", "patch", "digest", "major"],
       "excludePackageNames": ["ministryofjustice/*"],
       "groupName": "Platform Updates",

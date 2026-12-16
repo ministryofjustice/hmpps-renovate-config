@@ -98,6 +98,12 @@ prevent Python `requires-python`, GHCR image and lockfile maintenance updates fr
 joining runtime PRs. The cooldown applies to Renovate's proposed updates; it does not guarantee
 that all transitive dependencies introduced during lockfile generation have aged for seven days.
 
+The GitHub Actions helper pins non-`ministryofjustice` actions and reusable workflows to commit
+digests. Renovate retains the original version as a comment, for example
+`actions/checkout@<commit-sha> # v4.2.2`. Existing bare SHAs without a version comment cannot be
+associated with a version automatically. The preview's seven-day cooldown applies to versioned
+pins; Renovate can skip the age check for refs that do not resolve to a versioned release.
+
 ### Grouping by release type, per package manager
 
 To reduce the number of PRs raised teams can use the following the group updates for all minor and patch NPM dependencies:  
