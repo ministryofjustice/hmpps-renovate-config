@@ -8,7 +8,6 @@
       "description": "Pin non-ministryofjustice GitHub Actions and workflows to digests",
       "matchManagers": ["github-actions"],
       "matchDepTypes": ["action", "workflow"],
-      "excludeDepTypes": ["uses-with-digest", "uses-with-tag"],
       "matchPackageNames": ["!ministryofjustice/**"],
       "pinDigests": true
     },
