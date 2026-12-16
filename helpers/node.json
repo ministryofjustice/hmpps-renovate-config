@@ -118,6 +118,35 @@
       "branchPrefix": "renovate/",
       "automerge": false,
       "platformAutomerge": false
+    },
+    {
+      "description": "Internal Package Updates",
+      "labels": ["npm-9"],
+      "matchManagers": ["npm"],
+      "matchDepTypes": ["dependencies", "devDependencies", "optionalDependencies", "peerDependencies"],
+      "matchUpdateTypes": ["major", "minor", "patch", "pin"],
+      "matchPackageNames": ["@ministryofjustice/*"],
+      "excludePackageNames": ["@ministryofjustice/hmpps-security-assurance*"],
+      "registryUrls": ["https://registry.npmjs.org/"],
+      "groupName": "Internal packages",
+      "groupSlug": "internal-packages",
+      "branchPrefix": "renovate/",
+      "automerge": false,
+      "platformAutomerge": false
+    },
+    {
+      "description": "Internal Package Updates",
+      "labels": ["npm-9"],
+      "matchManagers": ["npm"],
+      "matchDepTypes": ["dependencies", "devDependencies", "optionalDependencies", "peerDependencies"],
+      "matchUpdateTypes": ["major", "minor", "patch", "pin"],
+      "matchPackageNames": ["@ministryofjustice/hmpps-security-assurance*"],
+      "registryUrls": ["https://npm.pkg.github.com"],
+      "groupName": "Internal packages",
+      "groupSlug": "internal-packages",
+      "branchPrefix": "renovate/",
+      "automerge": false,
+      "platformAutomerge": false
     }
   ]
 }
