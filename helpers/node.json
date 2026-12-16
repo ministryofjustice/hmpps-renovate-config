@@ -37,14 +37,31 @@
       "description": "Group major npm dependency updates for manual review",
       "labels": ["npm-3"],
       "matchManagers": ["npm"],
+      "matchConfidence": ["neutral","high","very high"],
+    
       "matchDepTypes": [
         "dependencies", "devDependencies", "optionalDependencies", "peerDependencies",
         "resolutions", "overrides", "pnpm", "pnpm.overrides", "pnpm-workspace.overrides",
         "pnpm.catalog.*", "yarn.catalog.*"
       ],
       "matchUpdateTypes": ["major"],
-      "groupName": "npm major dependencies",
-      "groupSlug": "npm-major",
+      "groupName": "npm major dependencies high confidence",
+      "groupSlug": "npm-major-high-confidence",
+      "automerge": false
+    },
+    {
+      "description": "Group major npm dependency updates for manual review",
+      "labels": ["npm-4"],
+      "matchManagers": ["npm"],
+      "matchConfidence": ["low"],
+      "matchDepTypes": [
+        "dependencies", "devDependencies", "optionalDependencies", "peerDependencies",
+        "resolutions", "overrides", "pnpm", "pnpm.overrides", "pnpm-workspace.overrides",
+        "pnpm.catalog.*", "yarn.catalog.*"
+      ],
+      "matchUpdateTypes": ["major"],
+      "groupName": "npm major dependencies low confidence",
+      "groupSlug": "npm-major-low-confidence",
       "automerge": false
     },
     {
