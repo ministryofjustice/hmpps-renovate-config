@@ -24,10 +24,6 @@
       "labels": ["actions-2"],
       "matchDepTypes": ["action", "workflow"],
       "matchUpdateTypes": ["minor", "patch", "major", "digest"],
-      "schedule": [
-        "* 0-4,22-23 * * 1-5",
-        "* * * * 0,6"
-      ],
       "matchPackageNames": ["ministryofjustice/*"],
       "groupName": "Platform Updates",
       "groupSlug": "platform-updates",
