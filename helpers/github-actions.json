@@ -5,10 +5,9 @@
   ],
   "packageRules": [
     {
-      "description": "Automerge minor, patch, and digest updates to GitHub Actions excluding ministryofjustice/hmpps-github-actions as we don't pin digests",
+      "description": "Automerge minor, patch, and digest updates to GitHub Actions and pin digests",
       "matchManagers": ["github-actions"],
       "labels": ["actions-1"],
-      "matchDepTypes": ["action", "workflow"],
       "matchUpdateTypes": ["minor", "patch", "digest", "major"],
       "excludePackageNames": ["ministryofjustice/*"],
       "groupName": "Platform Updates",
