@@ -11,6 +11,7 @@
         "patch",
         "minor"
       ],     
+      "pinDigests": true,
       "recreateWhen": "always",
       "automerge": true
     },
@@ -25,7 +26,7 @@
       "replacementName": "ghcr.io/ministryofjustice/hmpps-hardened-container-images/node-alpine-runtime",
       "replacementVersion": "24-apko-main",
       "recreateWhen": "always",
-      "pinDigests": true,
+      "pinDigests": false,
       "automerge": true,
       "platformAutomerge": true,
       "branchPrefix": "feat/heat-1708-hardened-docker-image"
@@ -41,7 +42,7 @@
       "replacementName": "ghcr.io/ministryofjustice/hmpps-hardened-container-images/node-alpine",
       "replacementVersion": "24-npm11-apko-main",
       "recreateWhen": "always",
-      "pinDigests": true,
+      "pinDigests": false,
       "automerge": true,
       "platformAutomerge": true,
       "branchPrefix": "feat/heat-1708-hardened-docker-image"
@@ -57,7 +58,7 @@
       "replacementName": "ghcr.io/ministryofjustice/hmpps-hardened-container-images/node-alpine",
       "replacementVersion": "24-npm11-apko-main",
       "recreateWhen": "always",
-      "pinDigests": true,
+      "pinDigests": false,
       "automerge": true,
       "platformAutomerge": true,
       "branchPrefix": "feat/heat-1708-hardened-docker-image"
@@ -73,7 +74,7 @@
       "replacementName": "ghcr.io/ministryofjustice/hmpps-hardened-container-images/node-alpine-runtime",
       "replacementVersion": "26-apko-main",
       "recreateWhen": "always",
-      "pinDigests": true,
+      "pinDigests": false,
       "automerge": true,
       "platformAutomerge": true,
       "branchPrefix": "feat/heat-1708-hardened-docker-image"
@@ -89,7 +90,7 @@
       "replacementName": "ghcr.io/ministryofjustice/hmpps-hardened-container-images/node-alpine",
       "replacementVersion": "26-npm12-apko-main",
       "recreateWhen": "always",
-      "pinDigests": true,
+      "pinDigests": false,
       "automerge": true,
       "platformAutomerge": true,
       "branchPrefix": "feat/heat-1708-hardened-docker-image"
@@ -105,7 +106,7 @@
       "replacementName": "ghcr.io/ministryofjustice/hmpps-hardened-container-images/node-alpine",
       "replacementVersion": "26-npm12-apko-main",
       "recreateWhen": "always",
-      "pinDigests": true,
+      "pinDigests": false,
       "automerge": true,
       "platformAutomerge": true,
       "branchPrefix": "feat/heat-1708-hardened-docker-image"
@@ -121,7 +122,7 @@
       "replacementName": "ghcr.io/ministryofjustice/hmpps-hardened-container-images/node-alpine",
       "replacementVersion": "24-npm11-apko-main",
       "recreateWhen": "always",
-      "pinDigests": true,
+      "pinDigests": false,
       "automerge": true,
       "platformAutomerge": true,
       "branchPrefix": "feat/heat-1708-hardened-docker-image"
@@ -138,7 +139,7 @@
       "replacementName": "ghcr.io/ministryofjustice/hmpps-hardened-container-images/node-alpine",
       "replacementVersion": "26-npm12-apko-main",
       "recreateWhen": "always",
-      "pinDigests": true,
+      "pinDigests": false,
       "automerge": true,
       "platformAutomerge": true,
       "branchPrefix": "feat/heat-1708-hardened-docker-image"
