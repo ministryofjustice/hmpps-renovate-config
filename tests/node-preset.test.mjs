@@ -14,8 +14,35 @@ import { generateBranchName } from '/usr/local/renovate/dist/workers/repository/
 const node = JSON.parse(await readFile('helpers/node.json', 'utf8'))
 const docker = JSON.parse(await readFile('helpers/docker.json', 'utf8'))
 const actions = JSON.parse(await readFile('helpers/github-actions.json', 'utf8'))
+const preview = JSON.parse(await readFile('node-preview.json', 'utf8'))
 const packageRules = [...docker.packageRules, ...node.packageRules, ...actions.packageRules]
 const evaluate = dependency => applyPackageRules({ ...dependency, packageRules }, 'update-type')
+
+test('preview groups non-major npm and Python dependencies together', async () => {
+  const dependencies = [
+    { manager: 'npm', datasource: 'npm', depType: 'dependencies', depName: 'express', packageName: 'express', updateType: 'minor' },
+    { manager: 'npm', datasource: 'npm', depType: 'devDependencies', depName: 'jest', packageName: 'jest', updateType: 'pin' },
+    { manager: 'pip_requirements', datasource: 'pypi', depName: 'requests', packageName: 'requests', updateType: 'patch' },
+  ]
+  const branches = await Promise.all(dependencies.map(async dep => {
+    const config = await applyPackageRules({
+      ...getConfig(), ...preview, ...dep,
+      groupName: 'inherited group', groupSlug: 'inherited-group',
+      packageRules: preview.packageRules,
+    }, 'update-type')
+    assert.equal(config.minimumReleaseAge, '7 days')
+    generateBranchName(config)
+    return config.branchName
+  }))
+  assert.equal(new Set(branches).size, 1)
+
+  const major = await applyPackageRules({
+    ...getConfig(), ...preview, ...dependencies[0], updateType: 'major',
+    groupName: 'inherited major', groupSlug: 'inherited-major',
+    packageRules: preview.packageRules,
+  }, 'update-type')
+  assert.equal(major.groupSlug, 'inherited-major')
+})
 
 test('separately groups major and non-major npm dependencies and applies the release cooldown', async () => {
   const dependency = { manager: 'npm', datasource: 'npm', depType: 'dependencies', packageName: 'express' }

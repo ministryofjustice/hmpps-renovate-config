@@ -75,16 +75,15 @@ These rules control Renovate lookups; they do not change the registry settings u
 
 ### Node preview updates
 
-The Node preview groups npm dependency updates into separate non-major and major PRs. Major
-dependency groups require manual review and can contain multiple breaking changes. Node and npm
+The Node preview groups npm and PyPI minor, patch and pin dependency updates into a single PR.
+Major dependency groups remain separate and require manual review. Node and npm
 engine updates are enabled. Node runtime updates are grouped
 separately from npm runtime updates and npm dependencies. The Node runtime group includes engines,
 Volta, `.nvmrc`, `.node-version`, `.tool-versions`, GitHub Actions `node-version` inputs, and the
 configured Node Docker images.
 
-The preview also groups PyPI dependency updates across Python package managers into separate
-non-major and major PRs. Major groups require manual review and can contain multiple breaking
-changes. A separate Python runtime group includes `requires-python`, `.python-version`,
+The PyPI group covers dependencies across Python package managers. A separate Python runtime group
+includes `requires-python`, `.python-version`,
 `.tool-versions`, GitHub Actions `python-version` inputs, and official Python Docker images.
 
 Runtime PRs require manual review and use the `renovate/` branch prefix so Docker updates share the

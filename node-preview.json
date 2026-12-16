@@ -13,5 +13,26 @@
   "internalChecksFilter": "strict",
   "vulnerabilityAlerts": {
     "minimumReleaseAge": "7 days"
-  }
+  },
+  "packageRules": [
+    {
+      "description": "Group non-major npm dependencies with Python dependencies",
+      "matchManagers": ["npm"],
+      "matchDepTypes": [
+        "dependencies", "devDependencies", "optionalDependencies", "peerDependencies",
+        "resolutions", "overrides", "pnpm", "pnpm.overrides", "pnpm-workspace.overrides",
+        "pnpm.catalog.*", "yarn.catalog.*"
+      ],
+      "matchUpdateTypes": ["minor", "patch", "pin"],
+      "groupName": "Non-major dependencies",
+      "groupSlug": "non-major-dependencies"
+    },
+    {
+      "description": "Group non-major Python dependencies with npm dependencies",
+      "matchDatasources": ["pypi"],
+      "matchUpdateTypes": ["minor", "patch", "pin"],
+      "groupName": "Non-major dependencies",
+      "groupSlug": "non-major-dependencies"
+    }
+  ]
 }

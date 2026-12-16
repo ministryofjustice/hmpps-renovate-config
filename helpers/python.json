@@ -7,7 +7,10 @@
       "matchDatasources": ["pypi"],
       "separateMinorPatch": false,
       "separateMultipleMinor": false,
-      "separateMultipleMajor": false
+      "separateMultipleMajor": false,
+      "minimumReleaseAge": "7 days",
+      "pinDigests": true,
+      "recreateWhen": "always",
     },
     {
       "description": "Group non-major Python dependency updates and pins",
@@ -15,7 +18,9 @@
       "matchDatasources": ["pypi"],
       "matchUpdateTypes": ["minor", "patch", "pin"],
       "groupName": "Python non-major dependencies",
-      "groupSlug": "python-non-major"
+      "groupSlug": "python-non-major",
+      "minimumReleaseAge": "7 days",
+      "recreateWhen": "always"
     },
     {
       "description": "Group major Python dependency updates for manual review",
@@ -24,12 +29,13 @@
       "matchUpdateTypes": ["major"],
       "groupName": "Python major dependencies",
       "groupSlug": "python-major",
-      "automerge": false
+      "automerge": false,
+      "recreateWhen": "always"
     },
     {
       "description": "Group Python version files",
       "labels": ["python-4"],
-      "matchManagers": ["pyenv", "asdf"],
+      "matchManagers": ["pyenv", "asdf", "pypi"],
       "matchDepNames": ["python"],
       "groupName": "Python runtime",
       "groupSlug": "python-runtime",
@@ -41,7 +47,8 @@
       "automerge": false,
       "platformAutomerge": false,
       "minimumReleaseAge": "7 days",
-      "pinDigests": true
+      "pinDigests": true,
+      "recreateWhen": "always"
     },
     {
     "description": "Group Python project runtime constraints",
@@ -59,7 +66,8 @@
       "automerge": false,
       "platformAutomerge": false,
       "minimumReleaseAge": "7 days",
-      "pinDigests": true
+      "pinDigests": true,
+      "recreateWhen": "always"
     },
     {
       "description": "Group Python versions in GitHub Actions",
@@ -75,7 +83,8 @@
       "separateMultipleMinor": false,
       "separateMinorPatch": false,
       "automerge": false,
-      "platformAutomerge": false
+      "platformAutomerge": false,
+      "recreateWhen": "always"
     },
     {
       "description": "Keep Python image updates together by runtime",
@@ -86,7 +95,8 @@
       "separateMajorMinor": false,
       "separateMultipleMajor": false,
       "separateMultipleMinor": false,
-      "separateMinorPatch": false
+      "separateMinorPatch": false,
+      "recreateWhen": "always"
     },
     {
       "description": "Group Python image updates",
@@ -99,7 +109,8 @@
       "groupSlug": "python-runtime",
       "branchPrefix": "renovate/",
       "automerge": false,
-      "platformAutomerge": false
+      "platformAutomerge": false,
+      "recreateWhen": "always"
     }
   ]
 }
