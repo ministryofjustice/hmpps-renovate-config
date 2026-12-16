@@ -3,6 +3,7 @@
   "packageRules": [
     {
       "description": "Keep Python dependency groups together by update class",
+      "labels": ["python-1"],
       "matchDatasources": ["pypi"],
       "separateMinorPatch": false,
       "separateMultipleMinor": false,
@@ -10,6 +11,7 @@
     },
     {
       "description": "Group non-major Python dependency updates and pins",
+      "labels": ["python-2"],
       "matchDatasources": ["pypi"],
       "matchUpdateTypes": ["minor", "patch", "pin"],
       "groupName": "Python non-major dependencies",
@@ -17,6 +19,7 @@
     },
     {
       "description": "Group major Python dependency updates for manual review",
+      "labels": ["python-3"],
       "matchDatasources": ["pypi"],
       "matchUpdateTypes": ["major"],
       "groupName": "Python major dependencies",
@@ -25,6 +28,7 @@
     },
     {
       "description": "Group Python version files",
+      "labels": ["python-4"],
       "matchManagers": ["pyenv", "asdf"],
       "matchDepNames": ["python"],
       "groupName": "Python runtime",
@@ -35,10 +39,13 @@
       "separateMultipleMinor": false,
       "separateMinorPatch": false,
       "automerge": false,
-      "platformAutomerge": false
+      "platformAutomerge": false,
+      "minimumReleaseAge": "7 days",
+      "pinDigests": true
     },
     {
-      "description": "Group Python project runtime constraints",
+    "description": "Group Python project runtime constraints",
+      "labels": ["python-5"],
       "matchManagers": ["pep621"],
       "matchDepTypes": ["requires-python"],
       "matchPackageNames": ["python"],
@@ -50,10 +57,13 @@
       "separateMultipleMinor": false,
       "separateMinorPatch": false,
       "automerge": false,
-      "platformAutomerge": false
+      "platformAutomerge": false,
+      "minimumReleaseAge": "7 days",
+      "pinDigests": true
     },
     {
       "description": "Group Python versions in GitHub Actions",
+      "labels": ["python-6"],
       "matchManagers": ["github-actions"],
       "matchDepTypes": ["uses-with"],
       "matchDepNames": ["python"],
@@ -69,6 +79,7 @@
     },
     {
       "description": "Keep Python image updates together by runtime",
+      "labels": ["python-7"],
       "matchManagers": ["dockerfile", "docker-compose", "github-actions", "helm-values"],
       "matchDatasources": ["docker"],
       "matchPackageNames": ["python", "library/python", "docker.io/library/python"],
@@ -79,6 +90,7 @@
     },
     {
       "description": "Group Python image updates",
+      "labels": ["python-8"],
       "matchManagers": ["dockerfile", "docker-compose", "github-actions", "helm-values"],
       "matchDatasources": ["docker"],
       "matchPackageNames": ["python", "library/python", "docker.io/library/python"],
