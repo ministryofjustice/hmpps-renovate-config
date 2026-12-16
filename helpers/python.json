@@ -15,7 +15,7 @@
     {
       "description": "Group non-major Python dependency updates and pins",
       "labels": ["python-2"],
-      "matchDatasources": ["pypi","github-actions"],
+      "matchDatasources": ["pypi"],
       "matchUpdateTypes": ["minor", "patch", "pin"],
       "groupName": "Python non-major dependencies",
       "groupSlug": "python-non-major",
@@ -44,8 +44,7 @@
       "automerge": false,
       "platformAutomerge": false,
       "minimumReleaseAge": "7 days",
-      "pinDigests": true,
-      "recreateWhen": "always"
+      "pinDigests": true
     },
   ]
 }
