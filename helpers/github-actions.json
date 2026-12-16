@@ -18,7 +18,7 @@
       "labels": ["actions-1"],
       "matchDepTypes": ["action", "workflow"],
       "matchUpdateTypes": ["minor", "patch", "digest", "major"],
-      "excludePackageNames": ["ministryofjustice/*"],
+      "matchPackageNames": ["!ministryofjustice/**"],
       "groupName": "Platform Updates",
       "groupSlug": "platform-updates",
       "automerge": true,
@@ -30,13 +30,13 @@
       "matchManagers": ["github-actions"],
       "labels": ["actions-2"],
       "matchDepTypes": ["action", "workflow"],
-      "matchUpdateTypes": ["minor", "patch", "major", "digest"],
-      "matchPackageNames": ["ministryofjustice/*"],
+      "matchUpdateTypes": ["minor", "patch", "major"],
+      "matchPackageNames": ["ministryofjustice/**"],
       "groupName": "Platform Updates",
       "groupSlug": "platform-updates",
       "automerge": true,
       "platformAutomerge": true,
-      "pinDigests": true
+      "pinDigests": false
     }
   ]
 }
