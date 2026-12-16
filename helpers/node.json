@@ -43,6 +43,7 @@
         "pnpm.catalog.*", "yarn.catalog.*"
       ],
       "matchUpdateTypes": ["major"],
+      "prConcurrentLimit": 2,
       "separateMultipleMajor": true,
       "groupName": "npm major dependencies",
       "groupSlug": "npm-major",
