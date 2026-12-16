@@ -43,7 +43,7 @@
         "pnpm.catalog.*", "yarn.catalog.*"
       ],
       "matchUpdateTypes": ["major"],
-      "excludePackageNames": ["typescript"],
+      "separateMultipleMajor": true,
       "groupName": "npm major dependencies",
       "groupSlug": "npm-major",
       "automerge": false
