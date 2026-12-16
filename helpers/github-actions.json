@@ -15,7 +15,6 @@
       "groupSlug": "platform-updates",
       "automerge": true,
       "platformAutomerge": true,
-      "minimumReleaseAge": "7 days",
       "pinDigests": true
     },
     {
@@ -29,7 +28,6 @@
       "groupSlug": "platform-updates",
       "automerge": true,
       "platformAutomerge": true,
-      "minimumReleaseAge": "7 days",
       "pinDigests": true
     }
   ]

@@ -8,7 +8,6 @@
       "separateMinorPatch": false,
       "separateMultipleMinor": false,
       "separateMultipleMajor": false,
-      "minimumReleaseAge": "7 days",
       "pinDigests": true,
       "recreateWhen": "always",
     },
@@ -19,7 +18,6 @@
       "matchUpdateTypes": ["minor", "patch", "pin"],
       "groupName": "Python non-major dependencies",
       "groupSlug": "python-non-major",
-      "minimumReleaseAge": "7 days",
       "recreateWhen": "always"
     },
     {
@@ -30,7 +28,6 @@
       "groupName": "Python major dependencies",
       "groupSlug": "python-major",
       "recreateWhen": "always",
-      "minimumReleaseAge": "7 days",
     },
     {
       "description": "Group Python version files",
@@ -43,7 +40,6 @@
       "branchPrefix": "renovate/",
       "automerge": false,
       "platformAutomerge": false,
-      "minimumReleaseAge": "7 days",
       "pinDigests": true
     },
   ]
