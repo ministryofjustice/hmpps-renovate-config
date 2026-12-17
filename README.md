@@ -33,7 +33,7 @@ To run the same validation locally with Docker, from the repository root:
 docker run --rm \
   --volume "$PWD:/workspace:ro" \
   --workdir /workspace \
-  ghcr.io/renovatebot/renovate:44.14.1 \
+  ghcr.io/renovatebot/renovate:45.28.1@sha256:11f57bbaac36855f65e56da739a3611591c931b4feae507fe45226ea11029644 \
   renovate-config-validator --no-global *.json helpers/*.json
 ```
 
