@@ -1,1 +1,0 @@
-"""Pure offline comparison."""
