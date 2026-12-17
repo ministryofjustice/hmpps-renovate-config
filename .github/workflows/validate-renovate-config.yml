@@ -24,7 +24,7 @@ jobs:
           docker run --rm \
             --volume "$PWD:/workspace:ro" \
             --workdir /workspace \
-            ghcr.io/renovatebot/renovate:44.14.1 \
+            ghcr.io/renovatebot/renovate:44.30.0 \
             renovate-config-validator --no-global *.json helpers/*.json
 
       - name: Test preview rules
@@ -33,5 +33,5 @@ jobs:
             --volume "$PWD:/workspace:ro" \
             --workdir /workspace \
             --entrypoint /usr/local/renovate/node \
-            ghcr.io/renovatebot/renovate:44.14.1 \
+            ghcr.io/renovatebot/renovate:44.30.0 \
             --test tests/node-preset.test.mjs tests/python-preset.test.mjs

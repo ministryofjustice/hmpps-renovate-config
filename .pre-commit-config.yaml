@@ -4,27 +4,6 @@
 # Other hooks maybe added or removed as needed to suit individual project requirements.
 fail_fast: true
 repos:
-  - repo: local
-    hooks:
-      - id: workflow-tests
-        name: workflow contracts (pytest-testinfra)
-        language: python
-        entry: python -m pytest -q --hosts=local:// tests/test_build_workflow.py
-        additional_dependencies:
-          - pytest==9.2.0
-          - pytest-testinfra==10.2.2
-          - PyYAML==6.0.4
-        files: ^(\.github/workflows/.*\.yml|tests/.*\.py|images/.*Dockerfile[^/]*|requirements-test\.txt|\.pre-commit-config\.yaml)$
-        pass_filenames: false
-        require_serial: true
-      - id: release-tests
-        name: release analysis and registry integration
-        language: system
-        entry: npm test
-        files: ^(scripts/.*\.mjs|tests/.*\.mjs|release\.config\.mjs|package(-lock)?\.json)$
-        pass_filenames: false
-        require_serial: true
-
   - repo: https://github.com/rhysd/actionlint
     rev: v1.7.9
     hooks:

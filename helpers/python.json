@@ -9,7 +9,7 @@
       "separateMultipleMinor": false,
       "separateMultipleMajor": false,
       "pinDigests": true,
-      "recreateWhen": "always",
+      "recreateWhen": "always"
     },
     {
       "description": "Group non-major Python dependency updates and pins",
@@ -27,20 +27,29 @@
       "matchUpdateTypes": ["major"],
       "groupName": "Python major dependencies",
       "groupSlug": "python-major",
-      "recreateWhen": "always",
+      "recreateWhen": "always"
+    },
+    {
+      "description": "Keep Python runtime updates together",
+      "matchManagers": ["pyenv", "asdf", "github-actions", "dockerfile", "docker-compose", "helm-values", "pep621"],
+      "matchDepNames": ["python"],
+      "separateMajorMinor": false,
+      "separateMultipleMajor": false,
+      "separateMultipleMinor": false,
+      "separateMinorPatch": false
     },
     {
       "description": "Group Python version files",
       "labels": ["python-4"],
       "matchUpdateTypes": ["major", "minor", "patch", "pin", "pinDigest", "digest"],
       "matchManagers": ["pyenv", "asdf", "github-actions", "dockerfile", "docker-compose", "github-actions", "helm-values","pep621"],
-      "matchDepNames": ["python"], 
+      "matchDepNames": ["python"],
       "groupName": "Python runtime",
       "groupSlug": "python-runtime",
       "branchPrefix": "renovate/",
       "automerge": false,
       "platformAutomerge": false,
       "pinDigests": true
-    },
+    }
   ]
 }

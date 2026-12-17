@@ -18,7 +18,7 @@
       ],
       "separateMinorPatch": false,
       "separateMultipleMinor": false,
-      "separateMultipleMajor": false
+      "separateMultipleMajor": true
     },
     {
       "description": "Group non-major npm dependency updates and pins",
@@ -44,7 +44,6 @@
       ],
       "matchUpdateTypes": ["major"],
       "prConcurrentLimit": 2,
-      "separateMultipleMajor": true,
       "groupName": "npm major dependencies",
       "groupSlug": "npm-major",
       "automerge": false
@@ -58,6 +57,13 @@
       "enabled": true
     },
     {
+      "description": "Keep Node.js engine and Volta runtime updates together",
+      "matchManagers": ["npm"],
+      "matchDepTypes": ["engines", "volta", "devEngines.runtime", "packageManager", "devEngines.packageManager"],
+      "matchPackageNames": ["node"],
+      "separateMajorMinor": false
+    },
+    {
       "description": "Group Node.js engine and Volta runtime updates",
       "labels": ["npm-5"],
       "matchManagers": ["npm"],
@@ -67,7 +73,6 @@
       "groupName": "Node.js runtime",
       "groupSlug": "nodejs-runtime",
       "branchPrefix": "renovate/",
-      "separateMajorMinor": true,
       "automerge": false,
       "platformAutomerge": false
     },
@@ -93,14 +98,14 @@
       "matchPackageNames": [
         "node",
         "library/node",
-        "docker.io/library/node",
+        "docker.io/library/node"
       ],
       "groupName": "Node.js runtime",
       "pinDigests": true,
       "separateMajorMinor": false,
       "separateMultipleMajor": false,
       "separateMultipleMinor": false,
-      "separateMinorPatch": false 
+      "separateMinorPatch": false
     },
     {
       "description": "Group Node.js Docker image updates",
@@ -122,14 +127,26 @@
       "platformAutomerge": false
     },
     {
+      "description": "Use the public npm registry for internal packages",
+      "matchManagers": ["npm"],
+      "matchDepTypes": ["dependencies", "devDependencies", "optionalDependencies", "peerDependencies"],
+      "matchPackageNames": ["@ministryofjustice/*", "!@ministryofjustice/hmpps-security-assurance*"],
+      "registryUrls": ["https://registry.npmjs.org/"]
+    },
+    {
+      "description": "Use GitHub Packages for security assurance packages",
+      "matchManagers": ["npm"],
+      "matchDepTypes": ["dependencies", "devDependencies", "optionalDependencies", "peerDependencies"],
+      "matchPackageNames": ["@ministryofjustice/hmpps-security-assurance*"],
+      "registryUrls": ["https://npm.pkg.github.com"]
+    },
+    {
       "description": "Internal Package Updates",
       "labels": ["npm-9"],
       "matchManagers": ["npm"],
       "matchDepTypes": ["dependencies", "devDependencies", "optionalDependencies", "peerDependencies"],
       "matchUpdateTypes": ["major", "minor", "patch", "pin"],
-      "matchPackageNames": ["@ministryofjustice/*"],
-      "excludePackageNames": ["@ministryofjustice/hmpps-security-assurance*"],
-      "registryUrls": ["https://registry.npmjs.org/"],
+      "matchPackageNames": ["@ministryofjustice/*", "!@ministryofjustice/hmpps-security-assurance*"],
       "groupName": "Internal packages",
       "groupSlug": "internal-packages",
       "branchPrefix": "renovate/",
@@ -143,7 +160,6 @@
       "matchDepTypes": ["dependencies", "devDependencies", "optionalDependencies", "peerDependencies"],
       "matchUpdateTypes": ["major", "minor", "patch", "pin"],
       "matchPackageNames": ["@ministryofjustice/hmpps-security-assurance*"],
-      "registryUrls": ["https://npm.pkg.github.com"],
       "groupName": "Internal packages",
       "groupSlug": "internal-packages",
       "branchPrefix": "renovate/",

@@ -22,7 +22,7 @@ const packageRules = [...docker.packageRules, ...node.packageRules, ...python.pa
 const evaluate = dependency => applyPackageRules({ ...dependency, packageRules }, 'update-type')
 
 test('preview includes the Python helper', () => {
-  assert.ok(preview.extends.some(preset => preset.includes('//helpers/python#')))
+  assert.ok(preview.extends.includes('./helpers/python'))
 })
 
 test('preview retains the seven-day cooldown across package and runtime rules', async () => {

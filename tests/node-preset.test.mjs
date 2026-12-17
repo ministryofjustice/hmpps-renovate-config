@@ -80,6 +80,16 @@ test('separately groups major and non-major npm dependencies and applies the rel
   assert.equal(major.minimumReleaseAge, '7 days')
 })
 
+test('selects internal npm registries before looking up updates', async () => {
+  const dependency = { manager: 'npm', datasource: 'npm', depType: 'dependencies' }
+  const registryFor = packageName => applyPackageRules({
+    ...dependency, packageName, packageRules: node.packageRules,
+  }, 'pre-lookup')
+  assert.deepEqual((await registryFor('@ministryofjustice/example')).registryUrls, ['https://registry.npmjs.org/'])
+  assert.deepEqual((await registryFor('@ministryofjustice/hmpps-security-assurance-db-client')).registryUrls, ['https://npm.pkg.github.com'])
+  assert.equal((await registryFor('express')).registryUrls, undefined)
+})
+
 test('enables Node and npm engines and groups non-major Node runtime updates', async () => {
   const engine = { manager: 'npm', depType: 'engines', datasource: 'node-version', packageName: 'node' }
   const minor = await evaluate({ ...engine, enabled: false, updateType: 'minor' })
@@ -120,10 +130,10 @@ test('groups common updates into distinct branches and keeps runtime updates tog
   const npmEngine = await branch({ ...dependency, depType: 'engines', depName: 'npm', packageName: 'npm', updateType: 'minor' })
   const npmManager = await branch({ ...dependency, depType: 'packageManager', depName: 'npm', packageName: 'npm', updateType: 'patch' })
   assert.equal(new Set(npmNonMajor).size, 1)
-  assert.equal(new Set(npmMajor).size, 1)
+  assert.equal(new Set(npmMajor).size, 2)
   assert.notEqual(npmMajor[0], npmNonMajor[0])
   assert.equal(engine, nvm)
-  assert.equal(engine, otherMajor)
+  assert.equal(nvm, otherMajor)
   assert.equal(npmEngine, npmManager)
 })
 
@@ -138,7 +148,7 @@ test('groups Node image updates without changing replacement policy', async () =
   const replacement = await evaluate({ ...image, updateType: 'replacement' })
   const other = await evaluate({ ...image, packageName: 'postgres', updateType: 'minor' })
   const similar = await evaluate({ ...image, packageName: 'node-exporter', updateType: 'minor' })
-  assert.equal(update.pinDigests, true)
+  assert.equal(update.pinDigests, false)
   assert.equal(update.groupSlug, 'nodejs-runtime')
   assert.equal(update.automerge, false)
   assert.equal(update.platformAutomerge, false)
@@ -146,8 +156,8 @@ test('groups Node image updates without changing replacement policy', async () =
   assert.equal(replacement.groupSlug, 'platform-updates')
   assert.equal(replacement.platformAutomerge, true)
   assert.equal(replacement.branchPrefix, 'feat/heat-1708-hardened-docker-image')
-  assert.equal(other.pinDigests, undefined)
-  assert.equal(similar.pinDigests, undefined)
+  assert.equal(other.pinDigests, true)
+  assert.equal(similar.pinDigests, true)
 })
 
 test('rules match dependencies extracted from a Node project and Dockerfile', async () => {

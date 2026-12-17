@@ -50,12 +50,12 @@ We've set the 'rebaseWhen' rule to be 'conflicted' to reduce the amount of CI re
 If teams aren't regularly merging the PRs renovate generates, they can build up a hefty backlog and a build per open PR is triggered on each merge.
 
 Even a simple attempt to merge 4 Renovate PRs would lead to (1 + 3) + (1 + 2) + (1 + 1) + (1) = 10 builds.
-If those 4 PRs were ignored whilst other developer changes go in it would trigger (1 + 4) = 5 builds on each merge.   
+If those 4 PRs were ignored whilst other developer changes go in it would trigger (1 + 4) = 5 builds on each merge.
 
-This setting will mean that Renovate will only rebase if the file renovate is trying to change becomes conflicted. 
+This setting will mean that Renovate will only rebase if the file renovate is trying to change becomes conflicted.
 This means teams will have to manually update or re-trigger a branch if it falls behind the main branch and they wish to merge the PR.
 
-This is only a default and can be overriden in individual project configuration but would advise teams not to. 
+This is only a default and can be overriden in individual project configuration but would advise teams not to.
 
 
 ### Overriding
@@ -66,8 +66,8 @@ To help teams see what configuration Renovate is using we have set `"printConfig
 
 ### Node preview package registries
 
-The `node-preview` preset does not currently override npm registry selection. Configure registry
-rules in the consuming repository or deployment when packages need different registries.
+The `node-preview` preset uses the public npm registry for `@ministryofjustice` packages, except
+security assurance packages, which use GitHub Packages.
 
 GitHub Packages requires authentication, including for public packages. Configure an npm `hostRules` entry matching `npm.pkg.github.com` with a token that has `read:packages` and access to the package, using your Renovate deployment's secure credential configuration.
 Do not commit plaintext tokens to this shared preset. Registry rules alone cannot fix missing credentials or package access.
@@ -106,7 +106,7 @@ pins; Renovate can skip the age check for refs that do not resolve to a versione
 
 ### Grouping by release type, per package manager
 
-To reduce the number of PRs raised teams can use the following the group updates for all minor and patch NPM dependencies:  
+To reduce the number of PRs raised teams can use the following the group updates for all minor and patch NPM dependencies:
 
 ```json
 "packageRules": [
