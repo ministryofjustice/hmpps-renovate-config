@@ -2,6 +2,11 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "packageRules": [
     {
+      "description": "Pin Docker images before lookup",
+      "matchDatasources": ["docker"],
+      "pinDigests": true
+    },
+    {
       "labels": ["platform-updates", "renovate-rule-docker-01"],
       "matchDatasources": ["docker","docker-compose"],
       "groupName": "Platform Updates",

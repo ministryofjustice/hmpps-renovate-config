@@ -7,7 +7,8 @@
     "./helpers/node",
     "./helpers/python",
     "./helpers/helm",
-    "./helpers/github-actions"
+    "./helpers/github-actions",
+    "./base"
   ],
   "prHourlyLimit": 0,
   "minimumReleaseAge": "7 days",

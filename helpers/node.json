@@ -108,6 +108,19 @@
       "separateMinorPatch": false
     },
     {
+      "description": "Keep GHCR Node.js runtime image updates together",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": [
+        "ghcr.io/ministryofjustice/hmpps-node",
+        "ghcr.io/ministryofjustice/hmpps-hardened-container-images/node-alpine",
+        "ghcr.io/ministryofjustice/hmpps-hardened-container-images/node-alpine-runtime"
+      ],
+      "separateMajorMinor": false,
+      "separateMultipleMajor": false,
+      "separateMultipleMinor": false,
+      "separateMinorPatch": false
+    },
+    {
       "description": "Group Node.js Docker image updates",
       "labels": ["npm-8"],
       "matchDatasources": ["docker"],

@@ -49,6 +49,12 @@
       "separateMinorPatch": false
     },
     {
+      "description": "Pin Python Docker images before lookup",
+      "matchManagers": ["dockerfile", "docker-compose", "helm-values"],
+      "matchDepNames": ["python"],
+      "pinDigests": true
+    },
+    {
       "description": "Group Python version files",
       "labels": ["python-4"],
       "matchUpdateTypes": ["major", "minor", "patch", "pin", "pinDigest", "digest"],
