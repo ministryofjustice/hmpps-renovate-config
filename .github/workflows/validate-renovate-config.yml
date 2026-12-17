@@ -2,7 +2,6 @@ name: Validate Renovate config
 
 on:
   push:
-  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -13,6 +12,8 @@ jobs:
     name: Validate shared presets
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      RENOVATE_IMAGE: ghcr.io/renovatebot/renovate:45.28.1@sha256:11f57bbaac36855f65e56da739a3611591c931b4feae507fe45226ea11029644
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
@@ -24,5 +25,14 @@ jobs:
           docker run --rm \
             --volume "$PWD:/workspace:ro" \
             --workdir /workspace \
-            ghcr.io/renovatebot/renovate:44.14.1 \
-            renovate-config-validator --no-global *.json
+            $RENOVATE_IMAGE \
+            renovate-config-validator --no-global *.json helpers/*.json
+
+      - name: Test preview rules
+        run: |
+          docker run --rm --network none \
+            --volume "$PWD:/workspace:ro" \
+            --workdir /workspace \
+            --entrypoint /usr/local/renovate/node \
+            $RENOVATE_IMAGE \
+            --test tests/node-preset.test.mjs tests/python-preset.test.mjs

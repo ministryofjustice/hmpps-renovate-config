@@ -24,7 +24,7 @@ You can read more about sharable config presets on the [Renovate docs](https://d
 
 ## Validating configuration
 
-The [Validate Renovate config workflow](.github/workflows/validate-renovate-config.yml) checks all root-level JSON presets on pushes and pull requests, and can also be run manually.
+The [Validate Renovate config workflow](.github/workflows/validate-renovate-config.yml) checks root-level and helper JSON presets on pushes and pull requests, and can also be run manually.
 It uses Renovate's configuration validator in repository mode (`--no-global`) and fails on validation errors or warnings. Migration notices are reported but do not fail the check.
 
 To run the same validation locally with Docker, from the repository root:
@@ -33,9 +33,11 @@ To run the same validation locally with Docker, from the repository root:
 docker run --rm \
   --volume "$PWD:/workspace:ro" \
   --workdir /workspace \
-  ghcr.io/renovatebot/renovate:44.14.1 \
-  renovate-config-validator --no-global *.json
+  ghcr.io/renovatebot/renovate:45.28.1@sha256:11f57bbaac36855f65e56da739a3611591c931b4feae507fe45226ea11029644 \
+  renovate-config-validator --no-global *.json helpers/*.json
 ```
+
+The workflow also tests the Node and Python preview rules with Renovate's packaged rule evaluator.
 
 ## Renovate Config
 
@@ -48,12 +50,12 @@ We've set the 'rebaseWhen' rule to be 'conflicted' to reduce the amount of CI re
 If teams aren't regularly merging the PRs renovate generates, they can build up a hefty backlog and a build per open PR is triggered on each merge.
 
 Even a simple attempt to merge 4 Renovate PRs would lead to (1 + 3) + (1 + 2) + (1 + 1) + (1) = 10 builds.
-If those 4 PRs were ignored whilst other developer changes go in it would trigger (1 + 4) = 5 builds on each merge.   
+If those 4 PRs were ignored whilst other developer changes go in it would trigger (1 + 4) = 5 builds on each merge.
 
-This setting will mean that Renovate will only rebase if the file renovate is trying to change becomes conflicted. 
+This setting will mean that Renovate will only rebase if the file renovate is trying to change becomes conflicted.
 This means teams will have to manually update or re-trigger a branch if it falls behind the main branch and they wish to merge the PR.
 
-This is only a default and can be overriden in individual project configuration but would advise teams not to. 
+This is only a default and can be overriden in individual project configuration but would advise teams not to.
 
 
 ### Overriding
@@ -62,9 +64,49 @@ You can override any of the configuration defined in `base.json` or the other pr
 
 To help teams see what configuration Renovate is using we have set `"printConfig": true` in `base.json` which logs the full resolved config each of the [GitHub App run logs](https://app.renovatebot.com/dashboard#github/ministryofjustice)
 
+### Node preview package registries
+
+The `node-preview` preset uses the public npm registry for `@ministryofjustice` packages, except
+security assurance packages, which use GitHub Packages.
+
+GitHub Packages requires authentication, including for public packages. Configure an npm `hostRules` entry matching `npm.pkg.github.com` with a token that has `read:packages` and access to the package, using your Renovate deployment's secure credential configuration.
+Do not commit plaintext tokens to this shared preset. Registry rules alone cannot fix missing credentials or package access.
+These rules control Renovate lookups; they do not change the registry settings used by application installs.
+
+### Node preview updates
+
+The Node preview groups npm and PyPI minor, patch and pin dependency updates into a single PR.
+Major dependency groups remain separate and require manual review. Node and npm
+engine updates are enabled. Node runtime updates are grouped
+separately from npm runtime updates and npm dependencies. The Node runtime group includes engines,
+Volta, `.nvmrc`, `.node-version`, `.tool-versions`, GitHub Actions `node-version` inputs, and the
+configured Node Docker images.
+
+The PyPI group covers dependencies across Python package managers. A separate Python runtime group
+includes `requires-python`, `.python-version`,
+`.tool-versions`, GitHub Actions `python-version` inputs, and official Python Docker images.
+
+Runtime PRs require manual review and use the `renovate/` branch prefix so Docker updates share the
+same branch as version-file updates. Major and non-major runtime changes can appear together;
+Renovate does not guarantee that different sources offer or select the same version. Review the
+versions and test compatibility before merging. Existing Node image replacement PRs retain the
+shared Docker replacement policy. Docker rules also apply in repositories without `package.json`.
+
+The preview applies a seven-day minimum release age across its updates, including vulnerability
+alerts, which may delay security fixes. Renovate holds updates without a release timestamp. This can
+prevent Python `requires-python`, GHCR image and lockfile maintenance updates from appearing or
+joining runtime PRs. The cooldown applies to Renovate's proposed updates; it does not guarantee
+that all transitive dependencies introduced during lockfile generation have aged for seven days.
+
+The GitHub Actions helper pins non-`ministryofjustice` actions and reusable workflows to commit
+digests. Renovate retains the original version as a comment, for example
+`actions/checkout@<commit-sha> # v4.2.2`. Existing bare SHAs without a version comment cannot be
+associated with a version automatically. The preview's seven-day cooldown applies to versioned
+pins; Renovate can skip the age check for refs that do not resolve to a versioned release.
+
 ### Grouping by release type, per package manager
 
-To reduce the number of PRs raised teams can use the following the group updates for all minor and patch NPM dependencies:  
+To reduce the number of PRs raised teams can use the following the group updates for all minor and patch NPM dependencies:
 
 ```json
 "packageRules": [

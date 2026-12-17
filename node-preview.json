@@ -1,48 +1,41 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["github>ministryofjustice/hmpps-renovate-config:base.json"],
-  "enabledManagers": ["npm", "nvm", "dockerfile", "docker-compose", "helmv3", "helm-values", "github-actions", "pre-commit"],
+  "extends": [
+    "workarounds:typesNodeVersioning", 
+    "workarounds:helmDocs", 
+    "./helpers/docker",
+    "./helpers/node",
+    "./helpers/python",
+    "./helpers/helm",
+    "./helpers/github-actions",
+    "./base"
+  ],
+  "prHourlyLimit": 0,
+  "minimumReleaseAge": "7 days",
+  "minimumReleaseAgeBehaviour": "timestamp-required",
+  "internalChecksFilter": "strict",
+  "vulnerabilityAlerts": {
+    "minimumReleaseAge": "7 days"
+  },
   "packageRules": [
     {
-      "matchDepTypes": ["engines"],
-      "enabled": false
-    },
-    {
-      "matchDatasources": ["npm"],
-      "minimumReleaseAge": "7 days"
-    },
-    {
-      "matchManagers": ["github-actions"],
-      "matchFileNames": [
-        "**/.github/workflows/**/*.ya?ml",
-        "**/.github/actions/**/*.ya?ml"
+      "description": "Group non-major npm dependencies with Python dependencies",
+      "matchManagers": ["npm"],
+      "matchDepTypes": [
+        "dependencies", "devDependencies", "optionalDependencies", "peerDependencies",
+        "resolutions", "overrides", "pnpm", "pnpm.overrides", "pnpm-workspace.overrides",
+        "pnpm.catalog.*", "yarn.catalog.*"
       ],
-      "groupName": "github-actions",
-      "groupSlug": "github-actions",
-      "minimumReleaseAge": "7 days",
-      "pinDigests": true,
-      "pinVersions": true,
-      "rebaseWhen": "conflicted",
-      "automerge": true,
-      "automergeStrategy": "squash",
-      "automergeComment": "Automatically merged by Renovate",
-      "automergeType": "branch"
+      "matchUpdateTypes": ["minor", "patch", "pin"],
+      "groupName": "Non-major dependencies",
+      "groupSlug": "non-major-dependencies"
     },
     {
-      "matchDatasources": ["docker","docker-compose"],
-      "matchPackageNames": ["ghcr.io/ministryofjustice/hmpps-node"],
-      "matchCurrentValue": "24-alpine-runtime",
-      "replacementName": "ghcr.io/ministryofjustice/hmpps-hardened-container-images/node-alpine-runtime",
-      "replacementVersion": "24-apko-main",
-      "pinDigests": true
-    },
-    {
-      "matchDatasources": ["docker","docker-compose"],
-      "matchPackageNames": ["ghcr.io/ministryofjustice/hmpps-node"],
-      "matchCurrentValue": "24-alpine",
-      "replacementName": "ghcr.io/ministryofjustice/hmpps-hardened-container-images/node-alpine",
-      "replacementVersion": "24-npm11-apko-main",
-      "pinDigests": true
+      "description": "Group non-major Python dependencies with npm dependencies",
+      "matchDatasources": ["pypi"],
+      "matchUpdateTypes": ["minor", "patch", "pin"],
+      "groupName": "Non-major dependencies",
+      "groupSlug": "non-major-dependencies"
     }
   ]
 }

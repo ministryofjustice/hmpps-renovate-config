@@ -1,0 +1,84 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "packageRules": [
+    {
+      "description": "Keep Python dependency groups together by update class",
+      "labels": ["python-1"],
+      "matchDatasources": ["pypi"],
+      "separateMinorPatch": false,
+      "separateMultipleMinor": false,
+      "separateMultipleMajor": false,
+      "pinDigests": true,
+      "recreateWhen": "always"
+    },
+    {
+      "description": "Group non-major Python dependency updates and pins",
+      "labels": ["python-2"],
+      "matchDatasources": ["pypi"],
+      "matchUpdateTypes": ["minor", "patch", "pin"],
+      "groupName": "Python non-major dependencies",
+      "groupSlug": "python-non-major",
+      "recreateWhen": "always"
+    },
+    {
+      "description": "Group major Python dependency updates for manual review",
+      "labels": ["python-3"],
+      "matchDatasources": ["pypi"],
+      "matchUpdateTypes": ["major"],
+      "groupName": "Python major dependencies",
+      "groupSlug": "python-major",
+      "recreateWhen": "always"
+    },
+    {
+      "description": "Keep Python runtime updates together",
+      "matchManagers": ["pyenv", "asdf", "github-actions", "dockerfile", "docker-compose", "helm-values"],
+      "matchDepNames": ["python"],
+      "separateMajorMinor": false,
+      "separateMultipleMajor": false,
+      "separateMultipleMinor": false,
+      "separateMinorPatch": false
+    },
+    {
+      "description": "Keep Python project requirements with runtime updates",
+      "matchManagers": ["pep621"],
+      "matchDepTypes": ["requires-python"],
+      "matchPackageNames": ["python"],
+      "separateMajorMinor": false,
+      "separateMultipleMajor": false,
+      "separateMultipleMinor": false,
+      "separateMinorPatch": false
+    },
+    {
+      "description": "Pin Python Docker images before lookup",
+      "matchManagers": ["dockerfile", "docker-compose", "helm-values"],
+      "matchDepNames": ["python"],
+      "pinDigests": true
+    },
+    {
+      "description": "Group Python version files",
+      "labels": ["python-4"],
+      "matchUpdateTypes": ["major", "minor", "patch", "pin", "pinDigest", "digest"],
+      "matchManagers": ["pyenv", "asdf", "github-actions", "dockerfile", "docker-compose", "helm-values"],
+      "matchDepNames": ["python"],
+      "groupName": "Python runtime",
+      "groupSlug": "python-runtime",
+      "branchPrefix": "renovate/",
+      "automerge": false,
+      "platformAutomerge": false,
+      "pinDigests": true
+    },
+    {
+      "description": "Group Python project requirements with runtime updates",
+      "matchManagers": ["pep621"],
+      "matchDepTypes": ["requires-python"],
+      "matchPackageNames": ["python"],
+      "matchUpdateTypes": ["major", "minor", "patch", "pin", "pinDigest", "digest"],
+      "groupName": "Python runtime",
+      "groupSlug": "python-runtime",
+      "branchPrefix": "renovate/",
+      "automerge": false,
+      "platformAutomerge": false,
+      "pinDigests": true
+    }
+  ]
+}
