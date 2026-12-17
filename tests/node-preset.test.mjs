@@ -9,9 +9,11 @@ import { extractPackageFile as extractAsdf } from '/usr/local/renovate/dist/modu
 import { extractPackageFile as extractDocker } from '/usr/local/renovate/dist/modules/manager/dockerfile/extract.js'
 import { extractPackageFile as extractGithubActions } from '/usr/local/renovate/dist/modules/manager/github-actions/extract.js'
 import { getConfig } from '/usr/local/renovate/dist/config/defaults.js'
+import { GlobalConfig } from '/usr/local/renovate/dist/config/global.js'
 import { compile } from '/usr/local/renovate/dist/util/template/index.js'
 import { generateBranchName } from '/usr/local/renovate/dist/workers/repository/updates/branch-name.js'
 
+GlobalConfig.set({ localDir: '/workspace' })
 const node = JSON.parse(await readFile('helpers/node.json', 'utf8'))
 const docker = JSON.parse(await readFile('helpers/docker.json', 'utf8'))
 const actions = JSON.parse(await readFile('helpers/github-actions.json', 'utf8'))
@@ -20,7 +22,7 @@ const packageRules = [...docker.packageRules, ...node.packageRules, ...actions.p
 const evaluate = dependency => applyPackageRules({ ...dependency, packageRules }, 'update-type')
 
 test('pins external actions before lookup and retains their version comment', async () => {
-  const workflow = extractGithubActions(
+  const workflow = await extractGithubActions(
     "jobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4.2.2\n      - uses: ministryofjustice/example-action@v1.0.0\n      - uses: actions/setup-python@v5\n        with:\n          python-version: '3.13'\n",
     '.github/workflows/test.yml',
   )
@@ -185,7 +187,7 @@ test('rules match dependencies extracted from a Node project and Dockerfile', as
 })
 
 test('groups extracted Node runtimes across version files, workflow and Docker into one branch', async () => {
-  const workflow = extractGithubActions(
+  const workflow = await extractGithubActions(
     "jobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/setup-node@v4\n        with:\n          node-version: '24'\n",
     '.github/workflows/test.yml',
   )

@@ -76,6 +76,7 @@ test('groups extracted Python packages across managers by update type', async ()
 
   const runtime = project.deps.find(dep => dep.depType === 'requires-python')
   assert.equal((await evaluate({ ...runtime, manager: 'pep621', updateType: 'minor' })).groupSlug, 'python-runtime')
+  assert.equal((await evaluate({ ...runtime, manager: 'pep621', depType: 'other', updateType: 'minor' })).groupSlug, undefined)
   assert.equal((await evaluate({ datasource: 'npm', manager: 'npm', updateType: 'minor' })).groupSlug, undefined)
   assert.equal((await evaluate({ datasource: 'pypi', updateType: 'digest' })).groupSlug, undefined)
 })
@@ -86,7 +87,7 @@ test('groups extracted Python runtimes across project, version files, workflow a
     'pyproject.toml',
     {},
   )
-  const workflow = extractGithubActions(
+  const workflow = await extractGithubActions(
     "jobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/setup-python@v5\n        with:\n          python-version: '3.13'\n",
     '.github/workflows/test.yml',
   )
