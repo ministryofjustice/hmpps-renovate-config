@@ -13,5 +13,5 @@
   "prCreation": "not-pending",
   "branchPrefix": "renovate-",
   "rollbackPrs": true,
-  "rebaseWhen": "conflicted",
+  "rebaseWhen": "conflicted"
 }
