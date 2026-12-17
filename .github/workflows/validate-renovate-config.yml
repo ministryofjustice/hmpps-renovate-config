@@ -13,6 +13,9 @@ jobs:
     name: Validate shared presets
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      # renovate:
+      RENOVATE_IMAGE: ghcr.io/renovatebot/renovate:44.264.1@sha256:35777dd4aa87beee05ba64c7728a2c5e3c70687fdb654909710bac93c697efd1
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
@@ -24,7 +27,7 @@ jobs:
           docker run --rm \
             --volume "$PWD:/workspace:ro" \
             --workdir /workspace \
-            ghcr.io/renovatebot/renovate:44.30.0 \
+            $RENOVATE_IMAGE \
             renovate-config-validator --no-global *.json helpers/*.json
 
       - name: Test preview rules
@@ -33,5 +36,5 @@ jobs:
             --volume "$PWD:/workspace:ro" \
             --workdir /workspace \
             --entrypoint /usr/local/renovate/node \
-            ghcr.io/renovatebot/renovate:44.30.0 \
+            $RENOVATE_IMAGE \
             --test tests/node-preset.test.mjs tests/python-preset.test.mjs
